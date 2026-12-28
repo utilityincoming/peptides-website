@@ -38,9 +38,11 @@
       ]
     },
     "testing_lab": {
-      "result": "not_checked",
-      "checked_on": null,
-      "source_ids": []
+      "result": "found",
+      "checked_on": "2026-12-28",
+      "source_ids": [
+        "lab-disclosure"
+      ]
     },
     "refund_policy": {
       "result": "found",
@@ -77,6 +79,14 @@
       "accessed_on": "2026-12-28",
       "archive_url": null,
       "archive_note": "Registry lookup response. No archived copy was made."
+    },
+    {
+      "id": "lab-disclosure",
+      "kind": "other",
+      "url": "https://www.aminoclub.com/coa/Amin2602040010.pdf#page=1",
+      "accessed_on": "2026-12-28",
+      "archive_url": null,
+      "archive_note": "Site-hosted certificate identifies Freedom Diagnostics and names Amino Club as the client. Consulted only for whether a laboratory is named; no product test results or authenticity determination are recorded. Separate archive not captured. Human review remains required."
     }
   ]
 }

@@ -26,24 +26,32 @@
   "affiliation": null,
   "disclosures": {
     "legal_entity": {
-      "result": "not_checked",
-      "checked_on": null,
-      "source_ids": []
+      "result": "not_found",
+      "checked_on": "2026-12-28",
+      "source_ids": [
+        "home"
+      ]
     },
     "address": {
-      "result": "not_checked",
-      "checked_on": null,
-      "source_ids": []
+      "result": "not_found",
+      "checked_on": "2026-12-28",
+      "source_ids": [
+        "home"
+      ]
     },
     "testing_lab": {
-      "result": "not_checked",
-      "checked_on": null,
-      "source_ids": []
+      "result": "not_found",
+      "checked_on": "2026-12-28",
+      "source_ids": [
+        "home"
+      ]
     },
     "refund_policy": {
-      "result": "not_checked",
-      "checked_on": null,
-      "source_ids": []
+      "result": "not_found",
+      "checked_on": "2026-12-28",
+      "source_ids": [
+        "home"
+      ]
     }
   },
   "public_actions": [],
@@ -64,7 +72,7 @@
       "url": "https://www.peptidesciences.com/",
       "accessed_on": "2026-12-28",
       "archive_url": null,
-      "archive_note": "Read by a person in a browser. No archived copy of this version is linked yet. The page was not independently reproduced during release preparation. Recheck the notice in a normal browser before publication."
+      "archive_note": "Read by a person in a browser. No archived copy of this version is linked yet. The page was not independently reproduced during release preparation. Recheck the notice in a normal browser before publication. The notice was subsequently reproduced in a rendered browser on 2026-12-28 UTC. Only this visible homepage notice was inspected for the four disclosure fields; other pages were not checked. The notice's statements are the site's own claims."
     },
     {
       "id": "rdap",

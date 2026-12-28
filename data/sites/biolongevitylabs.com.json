@@ -41,7 +41,8 @@
       "result": "found",
       "checked_on": "2026-12-28",
       "source_ids": [
-        "testing"
+        "testing",
+        "quality-disclosure"
       ]
     },
     "refund_policy": {
@@ -95,6 +96,14 @@
       "accessed_on": "2026-12-28",
       "archive_url": null,
       "archive_note": "Registry lookup response. No archived copy was made."
+    },
+    {
+      "id": "quality-disclosure",
+      "kind": "other",
+      "url": "https://biolongevitylabs.com/quality",
+      "accessed_on": "2026-12-28",
+      "archive_url": null,
+      "archive_note": "Site quality page identifies the laboratories it says it works with. Consulted only for the presence of named labs; no product results or independent verification of the site's claims. Separate archive not captured. Human review remains required."
     }
   ]
 }
