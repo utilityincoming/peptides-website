@@ -33,17 +33,18 @@ A listing is not an endorsement, and a missing record is not a clean bill of hea
 | `domain` | The domain being documented |
 | `draft` | `true` until a person has checked the record; drafts are not published on the site |
 | `status` | `live`, `offline`, `redirected`, `parked` or `unknown` |
-| `last_checked` | Date a person last confirmed the status |
+| `last_checked` | Date a person last confirmed the status. May be empty only in a draft |
 | `last_seen_online` | Last date the site was confirmed online, if known |
-| `redirects_to` | Destination domain, when the status is `redirected` |
+| `redirects_to` | Destination domain. Required when the status is `redirected`, otherwise empty |
 | `registered_on` | Creation date from the domain registry (RDAP) |
-| `claimed_since` | Founding date the site states about itself, if any |
-| `affiliation` | Any ownership or earnings link between the site and this project's operator |
-| `disclosures` | Whether a legal entity, address, testing lab and refund policy were `found`, `not_found` or `not_checked` |
-| `public_actions` | Published regulatory letters and court filings that name the site |
-| `similar_names` | Other domains that could be confused with this one |
-| `history` | Dated log of status changes, rebrands and redirects |
-| `sources` | URL, access date and archive link for each source, or a note on why no archive exists |
+| `claimed_since` | Founding year, month or date the site states about itself, if any |
+| `fact_sources` | Source ids for each field above from `status` to `claimed_since` |
+| `affiliation` | `relationship` and `note` for any ownership or earnings link between the site and this project's operator. This is the operator's own disclosure, so it cites no source |
+| `disclosures` | Whether a legal entity, address, testing lab and refund policy were `found`, `not_found` or `not_checked`, each with `checked_on` and `source_ids` |
+| `public_actions` | Published regulatory letters and court filings that name the site: `type`, `issuer`, `date`, `title`, `source_ids`. Each cites a regulator, court or official source |
+| `similar_names` | Other domains that could be confused with this one: `domain`, `note`, `source_ids` |
+| `history` | Dated log of status changes, rebrands and redirects, oldest first: `date`, `change`, `source_ids` |
+| `sources` | `id`, `kind` (`regulator`, `court`, `official` or `other`), `url`, `accessed_on`, and an `archive_url` or an `archive_note` on why no archive exists |
 
 Records are stored as one JSON file per domain in `data/sites/`.
 
