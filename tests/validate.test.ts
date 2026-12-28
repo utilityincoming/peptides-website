@@ -92,12 +92,15 @@ describe("wording", () => {
     r.history = [{ date: "2025-01-01", change, source_ids: ["home"] }];
   };
 
-  it.each(["scam", "Fraud", "LEGIT", "shady", "trusted", "best"])("rejects %s", (word) => {
+  it.each([
+    "scam", "Fraud", "LEGIT", "shady", "trusted", "best",
+    "scammers", "fraudulent", "legitimate", "untrustworthy",
+  ])("rejects %s", (word) => {
     expect(fieldsFor(history(`Called ${word}.`))).toEqual(["history[0].change"]);
   });
 
   it("matches whole words only", () => {
-    expect(fieldsFor(history("The bestowed legitimacy was entrusted."))).toEqual([]);
+    expect(fieldsFor(history("The bestowed domain was entrusted to a shaded page."))).toEqual([]);
   });
 
   it("is not avoided by dropping the space after a full stop", () => {

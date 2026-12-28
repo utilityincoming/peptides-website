@@ -13,9 +13,7 @@ export default function MethodologyPage() {
     <div className="prose">
       <h1>Methodology</h1>
       <p>
-        This project documents the site doing the selling, not the product. Product lab results are out of scope. They
-        belong at peptide.gg, a separate archive of certificates of analysis and third-party tests that is also in
-        development.
+        This project documents the site doing the selling, not the product. Product lab results are out of scope.
       </p>
 
       <h2>Editorial rules</h2>
@@ -65,9 +63,14 @@ export default function MethodologyPage() {
 
       <h2 id="disclosure">Disclosure</h2>
       <p>
-        The operator of this project also runs peptide-related websites, including AmericanPeptide.com, which has an
-        affiliate relationship with Paramount Peptides. Any affiliated site is labeled as such on its record. Listed
-        sites cannot pay to be added, removed, reordered or reworded.
+        The operator of this project has other business interests in the peptide industry. Any listed site that the
+        operator owns or earns from is labeled as such on its record. Listed sites cannot pay to be added, removed, reordered or reworded.
+      </p>
+
+      <h2 id="privacy">Privacy</h2>
+      <p>
+        This site uses Vercel Web Analytics to count page visits. It uses no third-party cookies, and tells
+        visits apart with a hash made from each request. What you type in the domain search stays in your browser.
       </p>
     </div>
   );

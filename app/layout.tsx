@@ -45,8 +45,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               only; nothing here is legal, medical or purchasing advice.
             </p>
             <p>
-              The operator also runs peptide-related websites.{" "}
+              The operator has other business interests in the peptide industry.{" "}
               <Link href="/methodology#disclosure">Read the disclosure</Link>.{" "}
+              <Link href="/methodology#privacy">Privacy</Link>.{" "}
               <a href={REPO_URL}>Records and code on GitHub</a>.
             </p>
           </div>

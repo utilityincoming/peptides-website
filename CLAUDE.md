@@ -52,4 +52,4 @@ The owner uses Windows PowerShell. Give commands one per line, without `&&`.
 
 - A schema change also updates the README field table, the fixtures and the record page.
 - `/methodology` repeats the README's rules. Change both together.
-- No database, auth, analytics or external runtime calls.
+- No database, auth or external runtime calls. The one exception is Vercel Web Analytics, for page visits only: no custom events, and never send search text. If this changes, update the Privacy section in the README and on `/methodology`.
