@@ -1,0 +1,102 @@
+{
+  "domain": "primepeptides.co",
+  "draft": true,
+  "status": "unknown",
+  "last_checked": null,
+  "last_seen_online": null,
+  "redirects_to": null,
+  "registered_on": null,
+  "claimed_since": null,
+  "fact_sources": {
+    "status": [],
+    "last_checked": [],
+    "last_seen_online": [],
+    "redirects_to": [],
+    "registered_on": [],
+    "claimed_since": []
+  },
+  "affiliation": null,
+  "disclosures": {
+    "legal_entity": {
+      "result": "found",
+      "checked_on": "2026-12-27",
+      "source_ids": [
+        "disclaimer"
+      ]
+    },
+    "address": {
+      "result": "not_checked",
+      "checked_on": null,
+      "source_ids": []
+    },
+    "testing_lab": {
+      "result": "found",
+      "checked_on": "2026-12-27",
+      "source_ids": [
+        "testing"
+      ]
+    },
+    "refund_policy": {
+      "result": "found",
+      "checked_on": "2026-12-27",
+      "source_ids": [
+        "return-policy"
+      ]
+    }
+  },
+  "public_actions": [
+    {
+      "type": "Warning letter",
+      "issuer": "U.S. Food and Drug Administration",
+      "date": "2024-12-10",
+      "title": "Prime Vitality, Inc. dba Prime Peptides — MARCS-CMS 695156",
+      "source_ids": [
+        "fda-letter"
+      ]
+    }
+  ],
+  "similar_names": [],
+  "history": [
+    {
+      "date": "2024-12-10",
+      "change": "The FDA issued a warning letter identifying primepeptides.co and describing its review of the website in October 2024. The letter documents a past agency action; the current status of the domain and any subsequent regulatory disposition require separate review.",
+      "source_ids": [
+        "fda-letter"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "fda-letter",
+      "kind": "regulator",
+      "url": "https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/warning-letters/prime-vitality-inc-dba-prime-peptides-695156-12102024",
+      "accessed_on": "2026-12-27",
+      "archive_url": null,
+      "archive_note": "FDA-published dated letter consulted through web retrieval; a separate archived copy was not captured."
+    },
+    {
+      "id": "disclaimer",
+      "kind": "other",
+      "url": "https://primepeptides.co/disclaimer/",
+      "accessed_on": "2026-12-27",
+      "archive_url": null,
+      "archive_note": "Search-indexed page text consulted; the live origin and an independent archive were not verified. Disclosure observation is provisional."
+    },
+    {
+      "id": "return-policy",
+      "kind": "other",
+      "url": "https://primepeptides.co/return-policy/",
+      "accessed_on": "2026-12-27",
+      "archive_url": null,
+      "archive_note": "Search-indexed page text consulted; the live origin and an independent archive were not verified. Disclosure observation is provisional."
+    },
+    {
+      "id": "testing",
+      "kind": "other",
+      "url": "https://primepeptides.co/testing/",
+      "accessed_on": "2026-12-27",
+      "archive_url": null,
+      "archive_note": "Search-indexed page text consulted; the live origin and an independent archive were not verified. Disclosure observation is provisional."
+    }
+  ]
+}
