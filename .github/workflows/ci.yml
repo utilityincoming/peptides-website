@@ -33,3 +33,11 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
       - run: npm run smoke:publication
+      # The reserved example.com fixture is temporary and never committed or deployed.
+      - name: Smoke a published dossier using an isolated CI fixture
+        run: |
+          test ! -e data/sites/example.com.json
+          trap 'rm -f data/sites/example.com.json; rm -rf .next' EXIT
+          cp tests/fixtures/fact-without-source/pass/example.com.json data/sites/example.com.json
+          npm run build
+          npm run smoke:publication

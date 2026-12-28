@@ -51,7 +51,7 @@ async function main() {
     assert.equal(home.headers.get("referrer-policy"), "same-origin");
     assert.equal(home.headers.get("x-dns-prefetch-control"), "off");
     const html = await home.text();
-    const recordPaths = new Set([...html.matchAll(/href="(\/site\/[^"]+)"/g)].map((m) => m[1]));
+    const recordPaths = new Set([...html.matchAll(/href="(\/site\/[^"]+)"/g)].map((m) => m[1]!));
     assert.deepEqual([...recordPaths].sort(), published.map((r) => `/site/${r.domain}`).sort(), "Homepage record links differ from published set");
 
     const dataset = await request("/dataset.json");
@@ -62,7 +62,7 @@ async function main() {
     const sitemap = await request("/sitemap.xml");
     assert.equal(sitemap.status, 200);
     const xml = await sitemap.text();
-    const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+    const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]!);
     assert.deepEqual(urls.filter((u) => u.startsWith(SITE_URL + "/site/")).sort(),
       published.map((r) => `${SITE_URL}/site/${r.domain}`).sort(), "Sitemap record URLs differ from published set");
 
