@@ -1,0 +1,59 @@
+name: Correction
+description: Request a change to a record, with a source
+title: "Correction: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This issue is public. Do not post personal information**, such as names, home addresses, phone numbers, email addresses, order details or health information.
+  - type: input
+    id: domain
+    attributes:
+      label: Domain
+      description: The domain of the record to change
+      placeholder: example.com
+    validations:
+      required: true
+  - type: dropdown
+    id: field
+    attributes:
+      label: Field
+      options:
+        - status
+        - last_checked
+        - last_seen_online
+        - redirects_to
+        - registered_on
+        - claimed_since
+        - affiliation
+        - disclosures
+        - public_actions
+        - similar_names
+        - history
+        - sources
+        - The site has no record yet
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: Proposed change
+      description: What the record should say, in neutral words. Describe, do not conclude.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source URL
+      description: A public page that supports the change
+      placeholder: https://
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: This issue contains no personal information.
+          required: true
