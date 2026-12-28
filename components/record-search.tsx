@@ -94,7 +94,7 @@ export function RecordSearch({ records }: { records: RecordSummary[] }) {
               <th scope="col" className="px-2 py-1.5 font-medium">Domain</th>
               <th scope="col" className="px-2 py-1.5 font-medium">Status</th>
               <th scope="col" className="px-2 py-1.5 font-medium max-sm:hidden">Last checked</th>
-              <th scope="col" className="px-2 py-1.5 font-medium">Registered</th>
+              <th scope="col" className="px-2 py-1.5 font-medium max-sm:hidden">Registered</th>
               {DISCLOSURES.map((field) => (
                 <th key={field} scope="col" className="px-2 py-1.5 font-medium max-lg:hidden">
                   {DISCLOSURE_LABELS[field]}
@@ -114,7 +114,7 @@ export function RecordSearch({ records }: { records: RecordSummary[] }) {
                 </th>
                 <td className="px-2 py-2"><StatusLabel status={record.status} /></td>
                 <td className="px-2 py-2 whitespace-nowrap max-sm:hidden">{record.last_checked ?? "Not yet"}</td>
-                <td className="px-2 py-2 whitespace-nowrap">{record.registered_on ?? "Not recorded"}</td>
+                <td className="px-2 py-2 whitespace-nowrap max-sm:hidden">{record.registered_on ?? "Not recorded"}</td>
                 {DISCLOSURES.map((field) => (
                   <td key={field} className="px-2 py-2 whitespace-nowrap max-lg:hidden">
                     {RESULT_LABELS[record.disclosures[field]]}
