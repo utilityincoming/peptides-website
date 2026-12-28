@@ -1,0 +1,72 @@
+{
+  "domain": "pinkponypeptides.com",
+  "draft": true,
+  "status": "unknown",
+  "last_checked": null,
+  "last_seen_online": null,
+  "redirects_to": null,
+  "registered_on": null,
+  "claimed_since": null,
+  "fact_sources": {
+    "status": [],
+    "last_checked": [],
+    "last_seen_online": [],
+    "redirects_to": [],
+    "registered_on": [],
+    "claimed_since": []
+  },
+  "affiliation": null,
+  "disclosures": {
+    "legal_entity": {
+      "result": "not_checked",
+      "checked_on": null,
+      "source_ids": []
+    },
+    "address": {
+      "result": "not_checked",
+      "checked_on": null,
+      "source_ids": []
+    },
+    "testing_lab": {
+      "result": "not_checked",
+      "checked_on": null,
+      "source_ids": []
+    },
+    "refund_policy": {
+      "result": "not_checked",
+      "checked_on": null,
+      "source_ids": []
+    }
+  },
+  "public_actions": [
+    {
+      "type": "Warning letter",
+      "issuer": "U.S. Food and Drug Administration",
+      "date": "2026-03-31",
+      "title": "Lovega LLC dba Pink Pony Peptides — MARCS-CMS 721088",
+      "source_ids": [
+        "fda-letter"
+      ]
+    }
+  ],
+  "similar_names": [],
+  "history": [
+    {
+      "date": "2026-03-31",
+      "change": "The FDA issued a warning letter identifying pinkponypeptides.com and describing its review of the website in December 2025. The letter documents a past agency action; the current status of the domain and any subsequent regulatory disposition require separate review.",
+      "source_ids": [
+        "fda-letter"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "fda-letter",
+      "kind": "regulator",
+      "url": "https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/warning-letters/lovega-llc-dba-pink-pony-peptides-721088-03312026",
+      "accessed_on": "2026-12-27",
+      "archive_url": null,
+      "archive_note": "FDA-published dated letter consulted through web retrieval; a separate archived copy was not captured."
+    }
+  ]
+}
