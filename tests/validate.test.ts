@@ -11,6 +11,7 @@ const check = (rule: string, outcome: "pass" | "fail") =>
   loadDirectory(path.join(fixtures, rule, outcome), TODAY).issues;
 
 const rules: { rule: string; field: string; reason: RegExp }[] = [
+  { rule: "source-url-credentials", field: "sources[0].url", reason: /must not contain URL credentials/ },
   { rule: "fact-without-source", field: "registered_on", reason: /has no source/ },
   { rule: "unresolved-source", field: "fact_sources.registered_on", reason: /"missing" is not in sources/ },
   { rule: "source-without-archive", field: "sources[1]", reason: /archive_url, or an archive_note/ },
@@ -111,6 +112,13 @@ describe("wording", () => {
 describe("structure", () => {
   it("rejects link targets that are not http or https", () => {
     expect(fieldsFor((r) => { r.sources[0]!.url = "javascript:alert(1)"; })).toEqual(["sources[0].url"]);
+  });
+
+  it("rejects credentials in archive links without echoing them in errors", () => {
+    const record = base();
+    record.sources[0]!.archive_url = "https://example-user:example-password@example.org/";
+    const issues = validateRecord(record, "example.com.json", TODAY).issues;
+    expect(issues).toEqual([{ file: "example.com.json", field: "sources[0].archive_url", reason: "must not contain URL credentials" }]);
   });
 
   it("rejects impossible dates, uppercase domains and unknown fields", () => {

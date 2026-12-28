@@ -58,7 +58,7 @@ export default function MethodologyPage() {
       <h2>Corrections</h2>
       <p>
         Anyone, including the operator of a listed site, can <Link href="/corrections">request a correction</Link>.
-        Accepted changes are logged on the record.
+        Accepted changes are logged on the record. GitHub issues are public and show the submitting account; they are not a confidential tip channel.
       </p>
 
       <h2 id="disclosure">Disclosure</h2>
@@ -71,6 +71,9 @@ export default function MethodologyPage() {
       <p>
         This site uses Vercel Web Analytics to count page visits. It uses no third-party cookies, and tells
         visits apart with a hash made from each request. What you type in the domain search stays in your browser.
+      </p>
+      <p>
+        The site is configured to omit the referrer on cross-origin navigation and disable DNS prefetch. Opening an external source still connects your browser to that destination. Source and archive links must be public, credential-free URLs.
       </p>
     </div>
   );

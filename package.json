@@ -14,7 +14,8 @@
     "prebuild": "npm run validate",
     "build": "next build",
     "start": "next start",
-    "rdap": "tsx scripts/rdap.ts"
+    "rdap": "tsx scripts/rdap.ts",
+    "privacy:check": "tsx scripts/check-commit-privacy.ts"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
