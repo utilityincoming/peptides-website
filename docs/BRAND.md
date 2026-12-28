@@ -4,14 +4,14 @@ A quiet identity for a source-led domain register. This is an independent inform
 
 ## Mark
 
-The mark is two oblique strokes, \`//\`. Treat them as an editorial delimiter, not a badge of approval or a symbol of government authority. The same path is used for the site header, favicon, Apple touch icon and social preview.
+The mark is two oblique strokes, `//`. Treat them as an editorial delimiter, not a badge of approval or a symbol of government authority. The same path is used for the site header, favicon, Apple touch icon and social preview.
 
-- \`/public/brand/mark.svg\` — transparent ink mark
-- \`/public/brand/mark-inverse.svg\` — transparent white mark for dark surfaces
-- \`/public/brand/mark-square.svg\` — square ink tile
-- \`/app/icon.svg\` — Next.js favicon
-- \`/app/apple-icon.tsx\` — generated Apple touch icon
-- \`/app/opengraph-image.tsx\` — generated 1200 × 630 social preview
+- `/public/brand/mark.svg` — transparent ink mark
+- `/public/brand/mark-inverse.svg` — transparent white mark for dark surfaces
+- `/public/brand/mark-square.svg` — square ink tile
+- `/app/icon.svg` — Next.js favicon
+- `/app/apple-icon.tsx` — generated Apple touch icon
+- `/app/opengraph-image.tsx` — generated 1200 × 630 social preview
 
 Keep a clear area at least the width of one slash around the mark. No gradients, shadows, shields, seals, laurels or chemistry props. At 16px, prioritize the solid two-stroke mark over detail.
 
@@ -19,12 +19,12 @@ Keep a clear area at least the width of one slash around the mark. No gradients,
 
 | Token | Light | Dark | Role |
 |---|---|---|---|
-| Ink | \`#0B0D10\` | \`#EFF2F5\` | Headings and core text |
-| Paper | \`#FAFAFA\` | \`#11161C\` | Page |
-| Sheet | \`#FFFFFF\` | \`#181F27\` | Inputs and record surfaces |
-| Muted | \`#536070\` | \`#ACB6C2\` | Secondary text |
-| Rule | \`#DDE1E6\` | \`#34414D\` | Borders |
-| Signal | \`#205CB3\` | \`#8DB9FF\` | Links and focus only |
+| Ink | `#0B0D10` | `#EFF2F5` | Headings and core text |
+| Paper | `#FAFAFA` | `#11161C` | Page |
+| Sheet | `#FFFFFF` | `#181F27` | Inputs and record surfaces |
+| Muted | `#536070` | `#ACB6C2` | Secondary text |
+| Rule | `#DDE1E6` | `#34414D` | Borders |
+| Signal | `#205CB3` | `#8DB9FF` | Links and focus only |
 
 Do not use red/green rating colors. Site status is factual reachability, not a trust score.
 
@@ -48,4 +48,4 @@ Use system sans for interface text and hierarchy. Use the existing monospaced st
 - [ ] Header/navigation work on narrow screens.
 - [ ] The empty archive never implies that records exist.
 - [ ] Domain data, publication rules and search/filter behavior remain unchanged.
-- [ ] \`npm run validate\`, \`npm test\`, \`npm run typecheck\`, \`npm run build\` pass.
+- [ ] `npm run validate`, `npm test`, `npm run typecheck`, `npm run build` pass.
