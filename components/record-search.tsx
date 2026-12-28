@@ -95,7 +95,7 @@ export function RecordSearch({ records }: { records: RecordSummary[] }) {
         </div>
       ) : (
         <p role="status" className="mt-4 text-muted">{describeResults()}</p>
-      )
+      )}
       {matches.length > 0 && (
         <table className="mt-2 w-full border-collapse border-y border-rule-strong bg-sheet text-left">
           <caption className="sr-only">Site records</caption>
