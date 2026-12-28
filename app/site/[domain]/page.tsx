@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { SourceRefs } from "@/components/source-refs";
 import { StatusLabel } from "@/components/status-label";
+import { DISCLOSURE_LABELS } from "@/lib/labels";
 import { isListedHost } from "@/lib/links";
 import { getRecord, getRecords } from "@/lib/records";
 import { DISCLOSURE_FIELDS, type Disclosure, type SiteRecord, type Source } from "@/lib/schema";
@@ -26,13 +27,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: `/site/${domain}`,
   });
 }
-
-const DISCLOSURE_LABELS: Record<(typeof DISCLOSURE_FIELDS)[number], string> = {
-  legal_entity: "Legal entity",
-  address: "Address",
-  testing_lab: "Testing lab",
-  refund_policy: "Refund policy",
-};
 
 function describeDisclosure({ result, checked_on }: Disclosure): string {
   if (result === "not_checked") return "Not checked";
@@ -97,7 +91,7 @@ export default async function SitePage({ params }: Props) {
       <h1 className="font-mono wrap-anywhere">{record.domain}</h1>
       {record.draft && (
         <p className="mt-2 border border-dashed border-rule-strong px-3 py-2">
-          Draft. Not checked by a person yet, and not included in the published site.
+          Draft. A person has not finished checking this record, and it is not included in the published site.
         </p>
       )}
       {record.affiliation && (

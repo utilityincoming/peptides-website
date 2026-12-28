@@ -1,16 +1,22 @@
 {
   "domain": "peptidesciences.com",
   "draft": true,
-  "status": "unknown",
-  "last_checked": null,
-  "last_seen_online": null,
+  "status": "live",
+  "last_checked": "2026-12-28",
+  "last_seen_online": "2026-12-28",
   "redirects_to": null,
   "registered_on": "2009-12-06",
   "claimed_since": null,
   "fact_sources": {
-    "status": [],
-    "last_checked": [],
-    "last_seen_online": [],
+    "status": [
+      "home"
+    ],
+    "last_checked": [
+      "home"
+    ],
+    "last_seen_online": [
+      "home"
+    ],
     "redirects_to": [],
     "registered_on": [
       "rdap"
@@ -42,8 +48,24 @@
   },
   "public_actions": [],
   "similar_names": [],
-  "history": [],
+  "history": [
+    {
+      "date": "2026-12-28",
+      "change": "The home page shows a notice instead of a shop. It states that Peptide Sciences voluntarily discontinued all research-use-only product sales in March 2026, and that it has not authorized any third party to sell on its behalf or operate a replacement website.",
+      "source_ids": [
+        "home"
+      ]
+    }
+  ],
   "sources": [
+    {
+      "id": "home",
+      "kind": "other",
+      "url": "https://www.peptidesciences.com/",
+      "accessed_on": "2026-12-28",
+      "archive_url": null,
+      "archive_note": "Read by a person in a browser. No archived copy of this version is linked yet."
+    },
     {
       "id": "rdap",
       "kind": "other",

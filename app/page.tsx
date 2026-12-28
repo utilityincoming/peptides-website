@@ -1,6 +1,7 @@
 import { RecordSearch } from "@/components/record-search";
 import { getRecords } from "@/lib/records";
 import { pageMetadata, SITE_NAME } from "@/lib/site";
+import { summarize } from "@/lib/summary";
 
 export const metadata = pageMetadata({
   title: `${SITE_NAME}: records of websites that sell peptides`,
@@ -9,19 +10,10 @@ export const metadata = pageMetadata({
 });
 
 export default function HomePage() {
-  const summaries = getRecords().map((record) => ({
-    domain: record.domain,
-    draft: record.draft,
-    status: record.status,
-    last_checked: record.last_checked,
-    registered_on: record.registered_on,
-    affiliated: record.affiliation !== null,
-  }));
-
   return (
     <>
       <h1>A public, sourced record of websites that sell peptides.</h1>
-      <RecordSearch records={summaries} />
+      <RecordSearch records={getRecords().map(summarize)} />
     </>
   );
 }
