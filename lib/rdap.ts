@@ -2,6 +2,8 @@ import { domainSchema } from "./schema";
 
 const RDAP_BASE = "https://rdap.org/domain/";
 const TIMEOUT_MS = 15_000;
+/** rdap.org answers 403 to Node's default user agent, so say what this is. */
+const USER_AGENT = "rdap-registration-date-lookup/1.0";
 
 export type RdapResult =
   | { ok: true; registeredOn: string; sourceUrl: string }
@@ -24,7 +26,7 @@ export async function lookupRegistration(input: string, fetcher: typeof fetch = 
   let response: Response;
   try {
     response = await fetcher(requestUrl, {
-      headers: { accept: "application/rdap+json" },
+      headers: { accept: "application/rdap+json", "user-agent": USER_AGENT },
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
   } catch (error) {
