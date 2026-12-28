@@ -15,8 +15,9 @@ export default function CorrectionsPage() {
       <div className="border border-rule-strong bg-sheet px-3 py-2">
         <p className="font-semibold">Do not post personal information.</p>
         <p>
-          GitHub issues are public. Leave out names, home addresses, phone numbers, email addresses, order details and
-          health information, and check screenshots for them too.
+          GitHub issues are public and show the submitting account; this is not a confidential tip channel.
+          Leave out names, home addresses, phone numbers, email addresses, order details, health information,
+          credentials and private correspondence. Redact screenshots before sharing.
         </p>
       </div>
 

@@ -77,6 +77,14 @@ function checkSources(record: SiteRecord, report: Report) {
   record.sources.forEach((source, i) => {
     if (known.has(source.id)) report(`sources[${i}].id`, `duplicate source id "${source.id}"`);
     known.add(source.id);
+    for (const field of ["url", "archive_url"] as const) {
+      const value = source[field];
+      if (value === null) continue;
+      const url = new URL(value);
+      if (url.username || url.password) {
+        report(`sources[${i}].${field}`, "must not contain URL credentials");
+      }
+    }
     if (source.archive_url === null && source.archive_note === null) {
       report(`sources[${i}]`, "needs an archive_url, or an archive_note saying why there is none");
     }
