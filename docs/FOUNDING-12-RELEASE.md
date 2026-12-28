@@ -6,9 +6,9 @@ This document is a checklist for the person who reviews the records. It is not a
 
 | Record file | Existing evidence to inspect | Outstanding editorial work |
 | --- | --- | --- |
-| [aminoclub.com](../data/sites/aminoclub.com.json) | `terms`, `returns`, `rdap` | Confirm current status and check date, and the entity, address and returns observations. Check whether a testing laboratory is named; the public quality page can be inspected, but generic independent testing language does not prove a lab is named. |
-| [biolongevitylabs.com](../data/sites/biolongevitylabs.com.json) | `home`, `contact`, `testing`, `returns`, `rdap` | Confirm current status and check date, and each of the four cited disclosure observations. Confirm affiliation directly with the operator. |
-| [peptidesciences.com](../data/sites/peptidesciences.com.json) | `home`, `rdap` | Re-read the notice in a normal browser. The previous notice is historical evidence; it was not independently reproduced during release preparation. Leave the record in draft if current status or the cited notice cannot be checked. |
+| [aminoclub.com](../data/sites/aminoclub.com.json) | `terms`, `returns`, `rdap`, `lab-disclosure` | Confirm current status and check date and all four cited disclosure observations. The site-hosted certificate names a lab; review only that disclosure, not the product results or the certificate's authenticity. |
+| [biolongevitylabs.com](../data/sites/biolongevitylabs.com.json) | `home`, `contact`, `testing`, `quality-disclosure`, `returns`, `rdap` | Confirm current status and check date, and each of the four cited disclosure observations. Confirm affiliation directly with the operator. |
+| [peptidesciences.com](../data/sites/peptidesciences.com.json) | `home`, `rdap` | Re-read the notice in a normal browser. The notice was subsequently reproduced in a rendered browser during release preparation. The four disclosure observations cover that notice only, not other pages. Leave the record in draft if the human reviewer cannot confirm the notice or status. |
 
 ## Review each candidate
 
