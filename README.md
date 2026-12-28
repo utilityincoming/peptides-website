@@ -1,0 +1,82 @@
+# peptides.website
+
+A public record of the websites that sell peptides: what is online, what has gone dark, and what the public record says. Every fact is dated and sourced.
+
+**Status:** early build. The first milestone is 25 hand-checked sites.
+
+## What this covers
+
+This project documents the *site doing the selling*, not the product. It answers questions like:
+
+- Is this site still online? If not, when was it last seen?
+- When was the domain registered, and does that fit the site's own claims?
+- Does the site name a legal entity, an address and a testing lab?
+- Has a regulator or court published anything that names it?
+- Which other sites have confusingly similar names?
+
+Product lab results are out of scope. They belong at peptide.gg, a separate archive of certificates of analysis and third-party tests that is also in development.
+
+## What this does not do
+
+- No scores, star ratings or "legit" and "scam" verdicts
+- No recommendations, coupon codes, affiliate links or paid placement
+- No dosing or medical information
+- No personal details about private individuals, including from domain records
+- No unsourced allegations or anonymous tips published as fact
+
+A listing is not an endorsement, and a missing record is not a clean bill of health.
+
+## What each record holds
+
+| Field | Description |
+|---|---|
+| `domain` | The domain being documented |
+| `draft` | `true` until a person has checked the record; drafts are not published on the site |
+| `status` | `live`, `offline`, `redirected`, `parked` or `unknown` |
+| `last_checked` | Date a person last confirmed the status |
+| `last_seen_online` | Last date the site was confirmed online, if known |
+| `redirects_to` | Destination domain, when the status is `redirected` |
+| `registered_on` | Creation date from the domain registry (RDAP) |
+| `claimed_since` | Founding date the site states about itself, if any |
+| `affiliation` | Any ownership or earnings link between the site and this project's operator |
+| `disclosures` | Whether a legal entity, address, testing lab and refund policy were `found`, `not_found` or `not_checked` |
+| `public_actions` | Published regulatory letters and court filings that name the site |
+| `similar_names` | Other domains that could be confused with this one |
+| `history` | Dated log of status changes, rebrands and redirects |
+| `sources` | URL, access date and archive link for each source, or a note on why no archive exists |
+
+Records are stored as one JSON file per domain in `data/sites/`.
+
+## Editorial rules
+
+1. **Every claim has a source.** If it cannot be linked and dated, it is not published.
+2. **Describe, do not conclude.** Write "no address found on the site as of 2026-12-27", not "hiding their address".
+3. **Absence is dated.** "Not found" means not found on that day, on the pages checked.
+4. **One template for every site.** Affiliated sites get the same fields and the same treatment.
+5. **History is kept.** Corrections are added to the log, and old entries are not silently rewritten. Personal information and unlawful content are the exceptions and may be removed.
+6. **Similar does not mean related.** `similar_names` never implies common ownership, copying or intent.
+
+### Reading domain dates
+
+A registration date is a clue, not proof. A business can buy an older domain, move to a newer one, or register a name that someone else let expire. Records show the date and the site's own claim side by side and leave it there.
+
+## Corrections
+
+Anyone, including the operator of a listed site, can request a correction by opening an issue with the domain, the field and a source. Accepted changes are logged on the record. Please do not post personal information in an issue.
+
+## Disclosure
+
+The operator of this project also runs peptide-related websites, including AmericanPeptide.com, which has an affiliate relationship with Paramount Peptides. Any affiliated site is labeled as such on its record. Listed sites cannot pay to be added, removed, reordered or reworded.
+
+## Roadmap
+
+- [ ] Record schema and validation
+- [ ] First 25 records, checked by hand
+- [ ] Static record pages and search by domain
+- [ ] Methodology and corrections pages
+- [ ] Scheduled uptime and redirect checks, confirmed by a person before a status changes
+- [ ] Downloadable dataset
+
+## Disclaimer
+
+For information only. Nothing here is legal, medical or purchasing advice.
