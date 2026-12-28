@@ -63,7 +63,7 @@ A registration date is a clue, not proof. A business can buy an older domain, mo
 
 ## Corrections
 
-Anyone, including the operator of a listed site, can request a correction by opening an issue with the domain, the field and a source. Accepted changes are logged on the record. Please do not post personal information in an issue.
+Anyone, including the operator of a listed site, can request a correction by opening an issue with the domain, the field and a source. Accepted changes are logged on the record. GitHub issues are public and show the submitting account. They are not a confidential tip channel. Please do not post personal information, private correspondence, credentials or unredacted screenshots in an issue.
 
 ## Disclosure
 
@@ -71,7 +71,15 @@ The operator of this project has other business interests in the peptide industr
 
 ## Privacy
 
-The site uses Vercel Web Analytics to count page visits. It uses no third-party cookies, and tells visits apart with a hash made from each request. What you type in the domain search stays in your browser.
+The site uses Vercel Web Analytics to count page visits. It uses no third-party cookies, and tells visits apart with a hash made from each request. What you type in the domain search stays in your browser. The site is configured to omit the referrer on cross-origin navigation and disable DNS prefetch. Opening an external source still connects your browser to that destination. Source and archive links must be public, credential-free URLs.
+
+For maintainers: [editorial privacy checklist](docs/EDITORIAL-PRIVACY.md).
+
+## Research workflow and dataset
+
+Run `npm run review:queue` locally for the draft review queue and progress toward 25 published records. Run `npm run observe -- <record-domain>` for a single HTTPS HEAD observation, or `npm run observe -- --published` for published records only. These observations are not editorial statuses, never edit data, and require manual confirmation. See [review workflow](docs/RECORD-REVIEW.md).
+
+The published, versioned JSON snapshot is available at `/dataset.json`. It contains no drafts even in development. The schema version describes the export format, not a claim of completeness.
 
 ## Roadmap
 
@@ -80,7 +88,7 @@ The site uses Vercel Web Analytics to count page visits. It uses no third-party 
 - [x] Static record pages and search by domain
 - [x] Methodology and corrections pages
 - [ ] Scheduled uptime and redirect checks, confirmed by a person before a status changes
-- [ ] Downloadable dataset
+- [x] Downloadable dataset (published records only; schema version 1)
 
 ## Disclaimer
 

@@ -16,12 +16,12 @@ export function SiteNav() {
     <nav aria-label="Main navigation">
       <ul className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm sm:gap-x-7">
         {LINKS.map(({ href, label }) => {
-          const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
+          const active = href === "/" ? pathname === "/" || pathname.startsWith("/site/") : pathname === href || pathname.startsWith(`${href}/`);
           return (
             <li key={href}>
               <Link
                 href={href}
-                aria-current={active ? "page" : undefined}
+                aria-current={pathname === href ? "page" : active ? "location" : undefined}
                 className={
                   "inline-block border-b-2 py-2 no-underline transition-colors hover:text-ink " +
                   (active
