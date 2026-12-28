@@ -15,7 +15,15 @@ export interface LoadedDirectory {
 
 type Report = (field: string, reason: string) => void;
 
-const VERDICT_WORDS = ["scam", "fraud", "legit", "shady", "trusted", "best"];
+const VERDICT_WORDS = [
+  "scam(?:s|my|med|ming|mers?)?",
+  "fraud(?:s|sters?|ulent|ulently)?",
+  "legit(?:imate|imately|imacy)?",
+  "shad(?:y|ier|iest)",
+  "(?:un)?trusted",
+  "(?:un)?trustworthy",
+  "best",
+];
 const VERDICT_PATTERN = new RegExp(`(?<![a-z])(?:${VERDICT_WORDS.join("|")})(?![a-z])`, "gi");
 
 /** Today in UTC, so a local run and CI agree. */
