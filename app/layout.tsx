@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Analytics } from "@vercel/analytics/next";
+import { BrandMark } from "@/components/brand-mark";
+import { SiteNav } from "@/components/site-nav";
 import { REPO_URL, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -17,32 +19,36 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body className="flex min-h-dvh flex-col">
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:bg-sheet focus:px-3 focus:py-2"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-10 focus:bg-sheet focus:px-3 focus:py-2"
         >
           Skip to content
         </a>
-        <header className="border-b border-rule-strong bg-sheet">
-          <div className="mx-auto flex max-w-5xl flex-wrap items-baseline justify-between gap-x-6 px-4 py-2">
-            <Link href="/" className="py-1 font-mono font-semibold text-ink no-underline hover:underline">
-              {SITE_NAME}
-            </Link>
-            <nav aria-label="Main">
-              <ul className="flex gap-5">
-                <li><Link href="/" className="inline-block py-1">Records</Link></li>
-                <li><Link href="/methodology" className="inline-block py-1">Methodology</Link></li>
-                <li><Link href="/corrections" className="inline-block py-1">Corrections</Link></li>
-              </ul>
-            </nav>
+        <header className="border-b border-rule bg-sheet">
+          <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-8 gap-y-2 px-5 py-3">
+            <div className="flex min-w-0 items-center gap-4">
+              <Link
+                href="/"
+                className="flex shrink-0 items-center gap-2 text-ink no-underline hover:text-ink"
+              >
+                <BrandMark className="h-7 w-7" />
+                <span className="text-lg font-bold tracking-tight sm:text-xl">{SITE_NAME}</span>
+              </Link>
+              <span aria-hidden="true" className="hidden h-7 w-px bg-rule-strong sm:block" />
+              <span className="hidden text-[0.65rem] font-semibold tracking-[0.16em] text-muted sm:block">
+                PEPTIDE DOMAIN REGISTER
+              </span>
+            </div>
+            <SiteNav />
           </div>
         </header>
-        <main id="main" tabIndex={-1} className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 outline-none">
+        <main id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-5 pb-12 pt-10 outline-none sm:pt-14">
           {children}
         </main>
         <footer className="border-t border-rule text-sm text-muted">
-          <div className="mx-auto max-w-5xl space-y-1 px-4 py-4">
+          <div className="mx-auto max-w-6xl space-y-1 px-5 py-5">
             <p>
-              A listing is not an endorsement, and a missing record is not a clean bill of health. For information
-              only; nothing here is legal, medical or purchasing advice.
+              A listing is not an endorsement, and a missing record is not a clean bill of health.
+              For information only; nothing here is legal, medical or purchasing advice.
             </p>
             <p>
               The operator has other business interests in the peptide industry.{" "}
