@@ -14,7 +14,7 @@ This project documents the *site doing the selling*, not the product. It answers
 - Has a regulator or court published anything that names it?
 - Which other sites have confusingly similar names?
 
-Product lab results are out of scope. They belong at peptide.gg, a separate archive of certificates of analysis and third-party tests that is also in development.
+Product lab results are out of scope.
 
 ## What this does not do
 
@@ -67,14 +67,14 @@ Anyone, including the operator of a listed site, can request a correction by ope
 
 ## Disclosure
 
-The operator of this project also runs peptide-related websites, including AmericanPeptide.com, which has an affiliate relationship with Paramount Peptides. Any affiliated site is labeled as such on its record. Listed sites cannot pay to be added, removed, reordered or reworded.
+The operator of this project has other business interests in the peptide industry. Any listed site that the operator owns or earns from is labeled as such on its record. Listed sites cannot pay to be added, removed, reordered or reworded.
 
 ## Roadmap
 
-- [ ] Record schema and validation
+- [x] Record schema and validation
 - [ ] First 25 records, checked by hand
-- [ ] Static record pages and search by domain
-- [ ] Methodology and corrections pages
+- [x] Static record pages and search by domain
+- [x] Methodology and corrections pages
 - [ ] Scheduled uptime and redirect checks, confirmed by a person before a status changes
 - [ ] Downloadable dataset
 
