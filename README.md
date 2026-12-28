@@ -75,6 +75,12 @@ The site uses Vercel Web Analytics to count page visits. It uses no third-party 
 
 For maintainers: [editorial privacy checklist](docs/EDITORIAL-PRIVACY.md).
 
+## Research workflow and dataset
+
+Run `npm run review:queue` locally for the draft review queue and progress toward 25 published records. Run `npm run observe -- <record-domain>` for a single HTTPS HEAD observation, or `npm run observe -- --published` for published records only. These observations are not editorial statuses, never edit data, and require manual confirmation. See [review workflow](docs/RECORD-REVIEW.md).
+
+The published, versioned JSON snapshot is available at `/dataset.json`. It contains no drafts even in development. The schema version describes the export format, not a claim of completeness.
+
 ## Roadmap
 
 - [x] Record schema and validation
@@ -82,7 +88,7 @@ For maintainers: [editorial privacy checklist](docs/EDITORIAL-PRIVACY.md).
 - [x] Static record pages and search by domain
 - [x] Methodology and corrections pages
 - [ ] Scheduled uptime and redirect checks, confirmed by a person before a status changes
-- [ ] Downloadable dataset
+- [x] Downloadable dataset (published records only; schema version 1)
 
 ## Disclaimer
 

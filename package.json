@@ -15,7 +15,9 @@
     "build": "next build",
     "start": "next start",
     "rdap": "tsx scripts/rdap.ts",
-    "privacy:check": "tsx scripts/check-commit-privacy.ts"
+    "privacy:check": "tsx scripts/check-commit-privacy.ts",
+    "review:queue": "tsx scripts/review-queue.ts",
+    "observe": "tsx scripts/observe.ts"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",

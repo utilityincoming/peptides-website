@@ -1,0 +1,18 @@
+# Record review workflow
+
+The first milestone is 25 **human-checked published records**, not 25 domain names in a file. Maintain one template for every domain, including affiliated sites.
+
+1. Run `npm run review:queue` locally. It reports draft fields to review, published count and distance to the milestone; the list is not a readiness or safety score.
+2. For a domain already in the register, use `npm run rdap -- example.com` for a registration date and its source. Inspect the public website directly and record the date, precise pages checked and source IDs. Never retain private registrant/contact data.
+3. Optional: run `npm run observe -- example.com` (replace with a domain already in the register). The HTTPS HEAD check is a transport signal only. It uses one public IPv4 address, verifies TLS, does not follow redirects, and does not save response bodies, credentials or raw URLs. A failed request, a 403 or a redirect alone does not establish a site's published status. Review independently in a normal browser before updating a record.
+4. Check sources and archive availability, regulatory or court documents when applicable, dated disclosure observations, domain dates versus claims, and the project operator's affiliation. Leave unknown or unchecked fields as such.
+5. Review for personal information, neutral wording and correct source references. A person alone changes `draft` to `false` after checking the record. Log any accepted corrections; do not silently rewrite history.
+6. Run the validation, tests, typecheck and build commands. Inspect the record and its references in development, then review the publication PR.
+
+## Download
+
+`/dataset.json` is a static JSON snapshot of the published register (schema version 1), sorted by domain, with the records and evidence fields unchanged. It excludes every draft in every environment, including dev. A zero count is valid. The public repository itself is separate from the published site and may contain drafts.
+
+## Manual monitoring pilot
+
+`npm run observe -- --published` produces a sequential local report of unverified HTTPS observations; it does not edit records or automatically propose a status. No probes run at build time. Requests reveal the requesting network address to the destination; use an appropriate authorized environment. IPv6-only sites, access restrictions, DNS errors and other failures require manual review. Do not publish raw monitoring logs or use a public workflow artifact as a confidential review queue. Once there are published records, review this pilot and choose an authorized private scheduler or manual cadence. Scheduling is intentionally not enabled in this PR.
