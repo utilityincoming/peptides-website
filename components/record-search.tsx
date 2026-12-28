@@ -12,7 +12,7 @@ import { StatusLabel } from "./status-label";
 const STATUSES = Object.keys(STATUS_LABELS) as SiteStatus[];
 const DISCLOSURES = Object.keys(DISCLOSURE_LABELS) as (keyof typeof DISCLOSURE_LABELS)[];
 
-const CONTROL = "w-full border border-rule-strong bg-sheet px-3 py-2 text-base";
+const CONTROL = "w-full rounded-[3px] border border-rule-strong bg-sheet px-3 py-2.5 text-base text-ink placeholder:text-muted";
 
 export function RecordSearch({ records }: { records: RecordSummary[] }) {
   const [input, setInput] = useState("");
@@ -34,7 +34,7 @@ export function RecordSearch({ records }: { records: RecordSummary[] }) {
       <form
         role="search"
         onSubmit={(event) => event.preventDefault()}
-        className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-[2fr_1fr_1.4fr]"
+        className="mt-6 grid grid-cols-2 gap-4 rounded-[4px] border border-rule bg-sheet p-4 sm:p-5 md:grid-cols-[2fr_1fr_1.4fr]"
       >
         <div className="max-md:col-span-2">
           <label htmlFor="domain-search" className="mb-1 block font-semibold">
@@ -85,7 +85,17 @@ export function RecordSearch({ records }: { records: RecordSummary[] }) {
           </select>
         </div>
       </form>
-      <p role="status" className="mt-4 text-muted">{describeResults()}</p>
+      {records.length === 0 ? (
+        <div role="status" className="mt-5 border-l-2 border-link bg-sheet px-4 py-4">
+          <p className="font-semibold text-ink">No records published yet.</p>
+          <p className="mt-1 text-sm text-muted">
+            The register is being assembled. Published entries will document dated sources,
+            with archive links where available.
+          </p>
+        </div>
+      ) : (
+        <p role="status" className="mt-4 text-muted">{describeResults()}</p>
+      )}
       {matches.length > 0 && (
         <table className="mt-2 w-full border-collapse border-y border-rule-strong bg-sheet text-left">
           <caption className="sr-only">Site records</caption>
