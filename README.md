@@ -77,7 +77,7 @@ For maintainers: [editorial privacy checklist](docs/EDITORIAL-PRIVACY.md).
 
 ## Research workflow and dataset
 
-Run `npm run review:queue` locally for the draft review queue and progress toward 25 published records. Run `npm run observe -- <record-domain>` for a single HTTPS HEAD observation, or `npm run observe -- --published` for published records only. These observations are not editorial statuses, never edit data, and require manual confirmation. See [review workflow](docs/RECORD-REVIEW.md).
+Run `npm run review:queue` locally for the draft review queue, hypothetical publication validation and progress toward 25 published records. The command never changes records or tells a person that a record is approved. After `npm run build`, run `npm run smoke:publication` to verify the local production build's record routes, homepage, sitemap and dataset; CI runs this check automatically. Run `npm run observe -- <record-domain>` for a single HTTPS HEAD observation, or `npm run observe -- --published` for published records only. These observations are not editorial statuses, never edit data, and require manual confirmation. See [review workflow](docs/RECORD-REVIEW.md).
 
 The published, versioned JSON snapshot is available at `/dataset.json`. It contains no drafts even in development. The schema version describes the export format, not a claim of completeness.
 

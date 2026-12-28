@@ -17,7 +17,8 @@
     "rdap": "tsx scripts/rdap.ts",
     "privacy:check": "tsx scripts/check-commit-privacy.ts",
     "review:queue": "tsx scripts/review-queue.ts",
-    "observe": "tsx scripts/observe.ts"
+    "observe": "tsx scripts/observe.ts",
+    "smoke:publication": "tsx scripts/smoke-publication.ts"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",

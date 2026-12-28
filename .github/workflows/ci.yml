@@ -32,3 +32,4 @@ jobs:
       # Before the build on purpose: typecheck must not rely on build output.
       - run: npm run typecheck
       - run: npm run build
+      - run: npm run smoke:publication

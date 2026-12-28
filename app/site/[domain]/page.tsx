@@ -21,11 +21,13 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { domain } = await params;
-  if (!getRecord(domain)) notFound();
+  const record = getRecord(domain);
+  if (!record) notFound();
   return pageMetadata({
     title: `${domain}: status, domain history and disclosures`,
     description: `Dated, sourced record of ${domain}: site status, domain registration date, stated founding date, disclosures and published regulatory actions.`,
     path: `/site/${domain}`,
+    draft: record.draft,
   });
 }
 

@@ -2,12 +2,16 @@
 
 The first milestone is 25 **human-checked published records**, not 25 domain names in a file. Maintain one template for every domain, including affiliated sites.
 
-1. Run `npm run review:queue` locally. It reports draft fields to review, published count and distance to the milestone; the list is not a readiness or safety score.
+1. Run `npm run review:queue` locally. It reports draft fields to review, published count, distance to the milestone, and validation problems that would prevent publication if the draft flag were removed. This simulation does not edit records, and an empty problem list is not approval or a safety score.
 2. For a domain already in the register, use `npm run rdap -- example.com` for a registration date and its source. Inspect the public website directly and record the date, precise pages checked and source IDs. Never retain private registrant/contact data.
 3. Optional: run `npm run observe -- example.com` (replace with a domain already in the register). The HTTPS HEAD check is a transport signal only. It uses one public IPv4 address, verifies TLS, does not follow redirects, and does not save response bodies, credentials or raw URLs. A failed request, a 403 or a redirect alone does not establish a site's published status. Review independently in a normal browser before updating a record.
 4. Check sources and archive availability, regulatory or court documents when applicable, dated disclosure observations, domain dates versus claims, and the project operator's affiliation. Leave unknown or unchecked fields as such.
 5. Review for personal information, neutral wording and correct source references. A person alone changes `draft` to `false` after checking the record. Log any accepted corrections; do not silently rewrite history.
-6. Run the validation, tests, typecheck and build commands. Inspect the record and its references in development, then review the publication PR.
+6. Run the validation, tests, typecheck and build commands. Inspect the record and its references in development, then review the publication PR. Run the local production smoke test after building (`npm run smoke:publication`); CI does this automatically. The smoke test checks homepage record links, dossier routes, datasets, sitemap and selected privacy headers against the current published set, and verifies every draft route returns 404. It does not contact listed sites or check the truth of any record.
+
+## Publication handoff
+
+For each record, a human checks the full evidence and confirms the operator's affiliation (a null field by itself does not prove no relationship). Do not enter reviewer identities, private contact data or confidential notes in the public repository. Unknown or unchecked facts may remain unknown; do not fill them to satisfy a checklist. If a source cannot be checked, leave the fact unchecked or the record in draft, as appropriate. Only the human reviewer changes `draft` to `false` in a publication PR. Keep `SITE_PUBLIC` unchanged until the operator explicitly authorizes indexing. After deployment, repeat the smoke checks against the deployed site using only public pages; no production deployment happens in the local smoke test.
 
 ## Download
 
