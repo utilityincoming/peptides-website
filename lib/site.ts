@@ -9,8 +9,8 @@ export function isSitePublic(): boolean {
   return process.env.SITE_PUBLIC === "true";
 }
 
-export function pageMetadata(page: { title: string; description: string; path: string }): Metadata {
-  const allowed = isSitePublic();
+export function pageMetadata(page: { title: string; description: string; path: string; draft?: boolean }): Metadata {
+  const allowed = isSitePublic() && !page.draft && process.env.NODE_ENV !== "development";
   return {
     title: page.title,
     description: page.description,
