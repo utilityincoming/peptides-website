@@ -1,0 +1,76 @@
+{
+  "domain": "example.org",
+  "draft": false,
+  "status": "live",
+  "last_checked": "2026-01-10",
+  "last_seen_online": "2026-01-10",
+  "redirects_to": null,
+  "registered_on": "2020-05-01",
+  "claimed_since": "2018",
+  "fact_sources": {
+    "status": [
+      "home"
+    ],
+    "last_checked": [
+      "home"
+    ],
+    "last_seen_online": [
+      "home"
+    ],
+    "redirects_to": [],
+    "registered_on": [
+      "rdap"
+    ],
+    "claimed_since": [
+      "home"
+    ]
+  },
+  "affiliation": null,
+  "disclosures": {
+    "legal_entity": {
+      "result": "found",
+      "checked_on": "2026-01-10",
+      "source_ids": [
+        "home"
+      ]
+    },
+    "address": {
+      "result": "not_found",
+      "checked_on": "2026-01-10",
+      "source_ids": [
+        "home"
+      ]
+    },
+    "testing_lab": {
+      "result": "not_checked",
+      "checked_on": null,
+      "source_ids": []
+    },
+    "refund_policy": {
+      "result": "not_checked",
+      "checked_on": null,
+      "source_ids": []
+    }
+  },
+  "public_actions": [],
+  "similar_names": [],
+  "history": [],
+  "sources": [
+    {
+      "id": "home",
+      "kind": "other",
+      "url": "https://example.com/",
+      "accessed_on": "2026-01-10",
+      "archive_url": "https://web.archive.org/web/20260110000000/https://example.com/",
+      "archive_note": null
+    },
+    {
+      "id": "rdap",
+      "kind": "other",
+      "url": "https://rdap.example/domain/example.com",
+      "accessed_on": "2026-01-10",
+      "archive_url": null,
+      "archive_note": "Registry responses are not archived."
+    }
+  ]
+}
