@@ -69,6 +69,10 @@ Anyone, including the operator of a listed site, can request a correction by ope
 
 The operator of this project has other business interests in the peptide industry. Any listed site that the operator owns or earns from is labeled as such on its record. Listed sites cannot pay to be added, removed, reordered or reworded.
 
+## Privacy
+
+The site uses Vercel Web Analytics to count page visits. It uses no third-party cookies, and tells visits apart with a hash made from each request. What you type in the domain search stays in your browser.
+
 ## Roadmap
 
 - [x] Record schema and validation

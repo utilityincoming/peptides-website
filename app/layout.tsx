@@ -47,6 +47,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <p>
               The operator has other business interests in the peptide industry.{" "}
               <Link href="/methodology#disclosure">Read the disclosure</Link>.{" "}
+              <Link href="/methodology#privacy">Privacy</Link>.{" "}
               <a href={REPO_URL}>Records and code on GitHub</a>.
             </p>
           </div>
