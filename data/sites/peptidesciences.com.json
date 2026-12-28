@@ -1,6 +1,6 @@
 {
   "domain": "peptidesciences.com",
-  "draft": true,
+  "draft": false,
   "status": "live",
   "last_checked": "2026-12-28",
   "last_seen_online": "2026-12-28",
@@ -72,7 +72,7 @@
       "url": "https://www.peptidesciences.com/",
       "accessed_on": "2026-12-28",
       "archive_url": null,
-      "archive_note": "Read by a person in a browser. No archived copy of this version is linked yet. The page was not independently reproduced during release preparation. Recheck the notice in a normal browser before publication. The notice was subsequently reproduced in a rendered browser on 2026-12-28 UTC. Only this visible homepage notice was inspected for the four disclosure fields; other pages were not checked. The notice's statements are the site's own claims."
+      "archive_note": "Read by a person in a browser. Only this home page notice was checked, and its statements are the site's own. No archived copy is linked yet."
     },
     {
       "id": "rdap",
