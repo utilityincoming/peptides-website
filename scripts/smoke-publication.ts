@@ -4,6 +4,8 @@ import { createServer } from "node:net";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { getRecords } from "../lib/records";
+import { isListedHost } from "../lib/links";
+import type { SiteRecord } from "../lib/schema";
 import { makeDataset } from "../lib/dataset";
 import { SITE_URL } from "../lib/site";
 
@@ -34,7 +36,25 @@ function checkMetadata(html: string) {
   }
 }
 
-function checkCitations(html: string, sourceCount: number) {
+function checkCitations(html: string, record: SiteRecord) {
+  const sourceCount = record.sources.length;
+  for (const [i, source] of record.sources.entries()) {
+    const number = i + 1;
+    const entry = html.split(`id="source-${number}"`)[1]?.split("</li>")[0];
+    assert(entry, "Missing source details");
+    assert(entry.includes(`dateTime="${source.accessed_on}"`) || entry.includes(`datetime="${source.accessed_on}"`));
+    if (source.archive_url || source.archive_note) {
+      assert(html.includes(`href="#archive-${number}"`), "Missing archive shortcut");
+      assert(entry.includes(`id="archive-${number}"`), "Archive target belongs to another source");
+    }
+    if (source.archive_note) assert(entry.includes("Archive note"));
+    for (const url of [source.url, source.archive_url]) {
+      if (!url) continue;
+      const encoded = url.replaceAll("&", "&amp;").replaceAll('"', "&quot;")
+        .replaceAll("'", "&#x27;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+      assert.equal(entry.includes(`href="${encoded}"`), !isListedHost(url, record), "Incorrect source link treatment");
+    }
+  }
   const ids = [...html.matchAll(/\bid="((?:source|cite)-[^"]+)"/g)].map((m) => m[1]!);
   const unique = new Set(ids);
   assert.equal(unique.size, ids.length, "Duplicate source or citation target");
@@ -43,7 +63,10 @@ function checkCitations(html: string, sourceCount: number) {
   for (const target of links) assert(unique.has(target), "Missing reference target: " + target);
   for (const id of ids.filter((value) => value.startsWith("cite-"))) {
     assert(links.has(id), "Missing return link: " + id);
-    assert(links.has("source-" + id.split("-").at(-1)), "Missing source link: " + id);
+    const number = id.split("-").at(-1);
+    const citation = html.split(`id="${id}"`)[1]?.split(">")[0];
+    assert(citation?.includes(`href="#source-${number}"`), "Incorrect source link: " + id);
+    assert(citation?.includes(`aria-label="Source ${number} for `), "Citation lacks field context");
   }
   if (sourceCount) assert(ids.some((id) => id.startsWith("cite-")), "Missing citations");
 }
@@ -129,7 +152,7 @@ async function main() {
         }
         assert(body.includes('href="/#records"'));
         checkMetadata(body);
-        checkCitations(body, record.sources.length);
+        checkCitations(body, record);
       }
       if (!record.draft) assert(body.includes(record.domain), "Published record page is missing its domain");
     }
