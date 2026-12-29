@@ -87,6 +87,16 @@ const SOURCE_KIND: Record<Source["kind"], string> = {
   other: "Other source",
 };
 
+// Preserve file order for entries on the same day. Earlier dates do not affect these links.
+function historyAnchors(history: SiteRecord["history"]) {
+  const counts = new Map<string, number>();
+  return history.map(({ date }) => {
+    const occurrence = (counts.get(date) ?? 0) + 1;
+    counts.set(date, occurrence);
+    return `entry-${date}-${occurrence}`;
+  });
+}
+
 function citationLocations(record: SiteRecord) {
   const location = (field: string, label: string, ids: string[]) => ({ field, label, ids });
   const facts = record.fact_sources;
@@ -100,7 +110,7 @@ function citationLocations(record: SiteRecord) {
     ...DISCLOSURE_FIELDS.map((field) => location(field, DISCLOSURE_LABELS[field], record.disclosures[field].source_ids)),
     ...record.public_actions.map((a, i) => location("action-" + i, "Public action " + (i + 1), a.source_ids)),
     ...record.similar_names.map((entry, i) => location("similar-" + i, "Similar name " + (i + 1), entry.source_ids)),
-    ...record.history.map((entry, i) => location("history-" + i, "History entry " + (i + 1), entry.source_ids)),
+    ...record.history.map((entry, i) => location("history-" + i, `History entry ${i + 1} · ${entry.date}`, entry.source_ids)),
   ];
 }
 
@@ -178,6 +188,8 @@ export default async function SitePage({ params }: Props) {
   const record = getRecord(domain);
   if (!record) notFound();
 
+  const historyIds = historyAnchors(record.history);
+  const latestId = historyIds.at(-1);
   const order = record.sources.map((source) => source.id);
   const locations = citationLocations(record);
   const refs = (field: string) => {
@@ -189,18 +201,13 @@ export default async function SitePage({ params }: Props) {
   return (
     <article className="site-record min-w-0">
       <RecordMetadata record={record} />
-      <header className="border-b border-rule pb-6">
+      <header>
         <Link href="/#records" className="inline-flex min-h-11 items-center text-sm">Back to record search</Link>
-        <h1 className="mt-4 font-mono text-[clamp(1.375rem,4vw,2.75rem)] leading-tight font-semibold tracking-[-0.045em] wrap-anywhere">{record.domain}</h1>
-        <p className="mt-3 max-w-2xl text-muted sm:text-lg">
-          A dated record of site status, domain history and disclosures. A listing is not an endorsement.
+        <h1 id="record-heading" tabIndex={-1} className="mt-2 font-mono text-[clamp(1.375rem,4vw,2.75rem)] leading-tight font-semibold tracking-[-0.045em] wrap-anywhere">{record.domain}</h1>
+        <p className="mt-2 max-w-2xl text-muted">
+          Status describes reachability at the time of the check. A listing is not an endorsement.
         </p>
         {!record.draft && <p className="print-address">{SITE_URL}/site/{record.domain}</p>}
-        <p className="record-actions mt-3 text-sm">
-          <a href="#sources">{record.sources.length} {record.sources.length === 1 ? "source" : "sources"} recorded</a>
-          <Link href="/methodology#reading">How to read this record</Link>
-          <Link href="/corrections">Request a correction</Link>
-        </p>
       </header>
       {record.draft && (
         <p className="mt-2 border border-dashed border-rule-strong px-3 py-2">
@@ -215,6 +222,36 @@ export default async function SitePage({ params }: Props) {
         </aside>
       )}
 
+      <section id="status" tabIndex={-1} aria-labelledby="status-heading" className="record-summary mt-5">
+        <h2 id="status-heading" className="sr-only">Status</h2>
+        <dl className="status-facts">
+          <Row label="Recorded status">
+            <StatusLabel status={record.status} />
+            {refs("status")}
+          </Row>
+          {record.redirects_to && (
+            <Row label="Redirects to">
+              <span className="font-mono">{record.redirects_to}</span>
+              {refs("redirects_to")}
+            </Row>
+          )}
+          <Row label="Last checked">
+            {record.last_checked ? <time dateTime={record.last_checked} className="font-mono">{record.last_checked}</time> : "Not yet checked"}
+            {refs("last_checked")}
+          </Row>
+          <Row label="Last seen online">
+            {record.last_seen_online ? <time dateTime={record.last_seen_online} className="font-mono">{record.last_seen_online}</time> : "Not recorded"}
+            {refs("last_seen_online")}
+          </Row>
+        </dl>
+      </section>
+      <div className="record-actions text-sm">
+        {latestId && <a href={`#${latestId}`}>Latest history entry</a>}
+        <a href="#sources">{record.sources.length} {record.sources.length === 1 ? "source" : "sources"} recorded</a>
+        <Link href="/methodology#reading">How to read this record</Link>
+        <Link href="/corrections">Request a correction</Link>
+      </div>
+
       <div className="record-body grid min-w-0 gap-x-12 lg:grid-cols-[minmax(0,1fr)_13rem]">
         <nav aria-label="Record sections" className="record-nav mt-6 border-b border-rule pb-4 lg:order-2 lg:mt-8 lg:border-b-0 lg:border-l lg:pl-5">
           <h2 className="mb-2 text-sm font-semibold">On this record</h2>
@@ -223,30 +260,6 @@ export default async function SitePage({ params }: Props) {
           </ul>
         </nav>
         <div className="min-w-0 lg:order-1">
-          <Section id="status" title="Status">
-            <p className="mt-3 text-sm text-muted">Status describes reachability, not whether the site is selling or whether it is safe.</p>
-            <dl>
-              <Row label="Status">
-                <StatusLabel status={record.status} />
-                {refs("status")}
-              </Row>
-              {record.redirects_to && (
-                <Row label="Redirects to">
-                  <span className="font-mono">{record.redirects_to}</span>
-                  {refs("redirects_to")}
-                </Row>
-              )}
-              <Row label="Last checked">
-                {record.last_checked ? <time dateTime={record.last_checked} className="font-mono">{record.last_checked}</time> : "Not yet checked"}
-                {refs("last_checked")}
-              </Row>
-              <Row label="Last seen online">
-                {record.last_seen_online ? <time dateTime={record.last_seen_online} className="font-mono">{record.last_seen_online}</time> : "Not recorded"}
-                {refs("last_seen_online")}
-              </Row>
-            </dl>
-          </Section>
-
           <Section id="domain-dates" title="Domain dates">
             <dl className="grid grid-cols-2 border-b border-rule bg-sheet">
               <div className="min-w-0 border-r border-rule px-3 py-4">
@@ -265,7 +278,7 @@ export default async function SitePage({ params }: Props) {
               </div>
             </dl>
             <p className="mt-2 text-sm text-muted">
-              A registration date is a clue, not proof. A business can buy an older domain, move to a newer one, or register a name that someone else let expire.
+              The registry supplies the domain creation date. A site may state a founding date separately.
             </p>
           </Section>
 
@@ -325,17 +338,25 @@ export default async function SitePage({ params }: Props) {
             {record.history.length === 0 ? (
               <None>No changes recorded.</None>
             ) : (
-              <ol>
-                {record.history.map((entry, i) => (
-                  <li key={i} className="grid grid-cols-[minmax(0,1fr)] gap-x-4 gap-y-1 border-b border-rule py-3 sm:grid-cols-[7rem_minmax(0,1fr)]">
-                    <time dateTime={entry.date} className="font-mono text-sm text-muted">{entry.date}</time>
-                    <span className="wrap-anywhere">
-                      {entry.change}
-                      {refs("history-" + i)}
-                    </span>
-                  </li>
-                ))}
-              </ol>
+              <>
+                {record.history.length > 1 && (
+                  <p className="mt-3 text-sm text-muted">{record.history.length} entries, oldest first.</p>
+                )}
+                <ol className="record-timeline">
+                  {record.history.map((entry, i) => (
+                    <li key={historyIds[i]} id={historyIds[i]} tabIndex={-1}>
+                      <a href={`#${historyIds[i]}`} className="entry-date"
+                        aria-label={`${entry.date}, history entry ${i + 1}`}>
+                        <time dateTime={entry.date}>{entry.date}</time>
+                      </a>
+                      <p className="min-w-0 wrap-anywhere">
+                        {entry.change}
+                        {refs("history-" + i)}
+                      </p>
+                    </li>
+                  ))}
+                </ol>
+              </>
             )}
           </Section>
 
@@ -361,6 +382,7 @@ export default async function SitePage({ params }: Props) {
           </Section>
         </div>
       </div>
+      <a className="inline-flex min-h-11 items-center text-sm print:hidden" href="#record-heading">Back to record heading</a>
     </article>
   );
 }

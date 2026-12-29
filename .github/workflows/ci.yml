@@ -50,6 +50,6 @@ jobs:
         run: |
           test ! -e data/sites/example.com.json
           trap 'rm -f data/sites/example.com.json; rm -rf .next' EXIT
-          cp tests/fixtures/fact-without-source/pass/example.com.json data/sites/example.com.json
+          cp tests/fixtures/history-order/pass/example.com.json data/sites/example.com.json
           npm run build
           npm run smoke:publication
