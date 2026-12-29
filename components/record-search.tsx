@@ -17,10 +17,13 @@ const CONTROL = "h-12 min-w-0 w-full rounded-[3px] border border-rule-strong bg-
 
 export function RecordSearch({ records }: { records: RecordSummary[] }) {
   const search = useRef<HTMLInputElement>(null);
+  const results = useRef<HTMLParagraphElement>(null);
   const { filters, update } = useRecordSearch();
   const { input, status, sort } = filters;
   const query = normalizeQuery(input);
   const domains = selectRecords(records, { input, status: "all", sort });
+  const counts = new Map<SiteStatus, number>();
+  for (const record of domains) counts.set(record.status, (counts.get(record.status) ?? 0) + 1);
   const matches = status === "all" ? domains : domains.filter((record) => record.status === status);
   const changed = input !== "" || status !== "all" || sort !== "domain";
 
@@ -42,10 +45,18 @@ export function RecordSearch({ records }: { records: RecordSummary[] }) {
 
   return (
     <>
+      <noscript>
+        <style>{".register-search { display: none }"}</style>
+        <p className="mt-5 text-sm">Search and sorting require JavaScript. All records are listed below.</p>
+      </noscript>
       <form
         role="search"
-        onSubmit={(event) => event.preventDefault()}
-        className="mt-7 grid gap-3 border-y border-rule-strong py-5 min-[30rem]:grid-cols-[2fr_3fr] md:grid-cols-[minmax(0,2fr)_minmax(9rem,1fr)_minmax(14rem,1.25fr)] md:gap-5"
+        aria-label="Filter records"
+        onSubmit={(event) => {
+          event.preventDefault();
+          results.current?.focus();
+        }}
+        className="register-search mt-7 grid gap-3 border-y border-rule-strong py-5 min-[30rem]:grid-cols-[2fr_3fr] md:grid-cols-[minmax(0,2fr)_minmax(9rem,1fr)_minmax(14rem,1.25fr)] md:gap-5"
       >
         <div className="min-w-0 min-[30rem]:max-md:col-span-2">
           <label htmlFor="domain-search" className="mb-1.5 block text-sm font-semibold">
@@ -61,6 +72,7 @@ export function RecordSearch({ records }: { records: RecordSummary[] }) {
             autoCapitalize="none"
             spellCheck={false}
             inputMode="url"
+            enterKeyHint="search"
             aria-describedby="search-hint"
             placeholder="Domain or URL"
             className={`${CONTROL} font-mono placeholder:text-muted`}
@@ -81,7 +93,7 @@ export function RecordSearch({ records }: { records: RecordSummary[] }) {
           >
             <option value="all">All ({domains.length})</option>
             {STATUSES.map((value) => (
-              <option key={value} value={value}>{STATUS_LABELS[value]} ({domains.filter((record) => record.status === value).length})</option>
+              <option key={value} value={value}>{STATUS_LABELS[value]} ({counts.get(value) ?? 0})</option>
             ))}
           </select>
         </div>
@@ -100,9 +112,12 @@ export function RecordSearch({ records }: { records: RecordSummary[] }) {
             ))}
           </select>
         </div>
+        <button type="submit" className="sr-only focus:not-sr-only focus:min-h-11 focus:font-semibold">
+          Skip to results
+        </button>
       </form>
       <div className="mt-2 flex min-h-11 flex-wrap items-center justify-between gap-x-4 text-sm">
-        <p role="status" aria-atomic="true" className="min-w-0 wrap-anywhere font-semibold text-muted">{describeResults()}</p>
+        <p ref={results} tabIndex={-1} role="status" aria-atomic="true" className="min-w-0 wrap-anywhere font-semibold text-muted">{describeResults()}</p>
         <div className="flex flex-wrap items-center gap-x-5">
           {changed && (
             <button type="button" className="min-h-11 cursor-pointer font-semibold text-link underline"
@@ -147,12 +162,12 @@ export function RecordSearch({ records }: { records: RecordSummary[] }) {
                 <tbody role="rowgroup" key={record.domain} className="border-b border-rule align-top last:border-0">
                   <tr role="row">
                     <th role="rowheader" scope="row" className="px-2 py-2 font-normal">
-                      <Link href={`/site/${record.domain}`} className="font-mono font-semibold wrap-anywhere">
+                      <Link prefetch={false} href={`/site/${record.domain}`} className="font-mono font-semibold wrap-anywhere">
                         {record.domain}
                       </Link>
                       <div className="flex flex-wrap gap-x-4 text-sm">
                         {["Sources", "History"].map((label) => (
-                          <Link key={label} href={`/site/${record.domain}#${label.toLowerCase()}`}
+                          <Link prefetch={false} key={label} href={`/site/${record.domain}#${label.toLowerCase()}`}
                             className="py-2" aria-label={`${label} for ${record.domain}`}>{label}</Link>
                         ))}
                       </div>

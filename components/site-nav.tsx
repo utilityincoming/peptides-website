@@ -23,7 +23,7 @@ export function SiteNav() {
                 href={href === "/" ? "/#records" : href}
                 aria-current={pathname === href ? "page" : active ? "location" : undefined}
                 className={
-                  "inline-block border-b-2 py-2.5 no-underline transition-colors hover:text-ink " +
+                  "inline-flex min-h-11 items-center border-b-2 py-2.5 no-underline motion-safe:transition-colors hover:text-ink " +
                   (active
                     ? "border-link font-semibold text-ink"
                     : "border-transparent text-muted")

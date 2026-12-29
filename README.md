@@ -103,6 +103,10 @@ The [dataset guide](https://peptides.website/dataset) is served at `/dataset`. T
 
 The JSON Schema (2020-12) describes the published structure using the existing record fields. Check that `count` equals the length of `records`. Resolve each ID from `fact_sources` or `source_ids` against the same record’s `sources`. Cross-field rules, editorial validation and human source review remain separate. The guide reports the uncompressed UTF-8 byte count including the trailing newline.
 
+## Browser checks
+
+After the production build, CI runs Chrome against the local site. It checks keyboard focus, narrow layouts, the published table without JavaScript and whether scrolling through results triggers record downloads. Automated axe checks sample the public page types at mobile and desktop widths. The test tools install in a temporary runner directory and stay out of the site bundle. Manual keyboard and screen reader review remains useful.
+
 ## Roadmap
 
 - [x] Record schema and validation

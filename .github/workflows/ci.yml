@@ -35,6 +35,16 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
       - run: npm run smoke:publication
+      - name: Check public UI in Chrome
+        run: |
+          tools="$RUNNER_TEMP/public-ui"
+          npm install --prefix "$tools" --ignore-scripts --no-audit --no-fund playwright-core@1.55.0 axe-core@4.10.3
+          cp scripts/check-public-ui.mjs "$tools/"
+          node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3301 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          curl -fsS --retry 8 --retry-connrefused http://127.0.0.1:3301/ -o /dev/null
+          node "$tools/check-public-ui.mjs"
       # The reserved example.com fixture is temporary and never committed or deployed.
       - name: Smoke a published dossier using an isolated CI fixture
         run: |

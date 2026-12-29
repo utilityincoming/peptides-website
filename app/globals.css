@@ -312,3 +312,39 @@
   .guide h2 { break-after: avoid }
   .guide dl > div, .guide .notice { break-inside: avoid }
 }
+
+/* Preserve visible focus at the edges of the viewport and on fragment jumps. */
+@media screen {
+  #main:focus-visible { outline-offset: -3px }
+  :focus-visible { scroll-margin-block: 1rem }
+  .citation:focus-visible { scroll-margin-block: 30vh }
+  .register-search :is(input, select) { border-color: var(--muted) }
+  .register-search > div, .register-intro > *, .wordmark, .wordmark > span { min-width: 0 }
+  .wordmark, .page-title, .dataset, .register-table { overflow-wrap: anywhere }
+  .wordmark svg { flex-shrink: 0 }
+  .dataset dl > div { gap: .75rem }
+  .record-nav a, .register-table tbody th a {
+    display: inline-block;
+    min-height: 2.75rem;
+    align-content: center;
+    max-width: 100%;
+  }
+  .register-table tbody th a { vertical-align: middle }
+  .record-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0 .75rem }
+  .record-actions a { display: inline-flex; align-items: center; min-height: 2.75rem }
+}
+@media screen and (width < 24rem) {
+  .register-table tbody tr { grid-template-columns: minmax(0, 1fr) }
+  .register-table td:nth-child(n+3):not([colspan]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: .25rem .5rem;
+  }
+  .register-table td:nth-child(n+3) > span:not(.mobile-label) { grid-column: 2 }
+}
+@media (forced-colors: active) {
+  :focus-visible { outline: 3px solid Highlight }
+  .masthead [aria-current] { text-decoration: underline }
+  .milestone progress { appearance: auto }
+  .citation:target, .source-entry:target, .source-archive:target { outline: 2px dashed Highlight }
+}

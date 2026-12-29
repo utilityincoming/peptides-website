@@ -61,7 +61,7 @@ const SECTIONS = [
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
     <section aria-labelledby={id} className="mt-8">
-      <h2 id={id} className="section-title scroll-mt-4 border-b border-rule-strong pb-3">{title}</h2>
+      <h2 id={id} tabIndex={-1} className="section-title scroll-mt-4 border-b border-rule-strong pb-3">{title}</h2>
       {children}
     </section>
   );
@@ -130,7 +130,7 @@ function SourceEntry({ source, number, record, locations }: {
 }) {
   const uses = locations.filter(({ ids }) => ids.includes(source.id));
   return (
-    <li id={`source-${number}`} tabIndex={-1} aria-label={`Source ${number}, ${new URL(source.url).hostname}`}
+    <li id={`source-${number}`} tabIndex={-1}
         className="source-entry grid scroll-mt-5 grid-cols-[2rem_minmax(0,1fr)] border-b border-rule px-3 py-5 sm:grid-cols-[3rem_minmax(0,1fr)]">
       <span className="font-mono text-sm font-semibold leading-6 text-link">[{number}]</span>
       <div className="min-w-0 wrap-anywhere">
@@ -190,7 +190,7 @@ export default async function SitePage({ params }: Props) {
     <article className="site-record min-w-0">
       <RecordMetadata record={record} />
       <header className="border-b border-rule pb-6">
-        <Link href="/#records" className="text-sm">Back to record search</Link>
+        <Link href="/#records" className="inline-flex min-h-11 items-center text-sm">Back to record search</Link>
         <h1 className="mt-4 font-mono text-[clamp(1.375rem,4vw,2.75rem)] leading-tight font-semibold tracking-[-0.045em] wrap-anywhere">{record.domain}</h1>
         <p className="mt-3 max-w-2xl text-muted sm:text-lg">
           A dated record of site status, domain history and disclosures. A listing is not an endorsement.
@@ -198,8 +198,8 @@ export default async function SitePage({ params }: Props) {
         {!record.draft && <p className="print-address">{SITE_URL}/site/{record.domain}</p>}
         <p className="record-actions mt-3 text-sm">
           <a href="#sources">{record.sources.length} {record.sources.length === 1 ? "source" : "sources"} recorded</a>
-          {" · "}<Link href="/methodology#reading">How to read this record</Link>
-          {" · "}<Link href="/corrections">Request a correction</Link>
+          <Link href="/methodology#reading">How to read this record</Link>
+          <Link href="/corrections">Request a correction</Link>
         </p>
       </header>
       {record.draft && (
