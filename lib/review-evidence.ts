@@ -1,7 +1,10 @@
+import followUp from "../docs/archive-follow-up.json" with { type: "json" };
 import { captureDate } from "./archive-check";
 import snapshot from "../docs/review-evidence.json" with { type: "json" };
 import { publicationPreflight } from "./publication";
 import type { SiteRecord } from "./schema";
+
+const archiveLookups = [...followUp.archives, ...snapshot.archives];
 
 /** Reports are dated observations. Do not carry them across a changed citation. */
 export function reviewEvidence(record: SiteRecord) {
@@ -9,7 +12,7 @@ export function reviewEvidence(record: SiteRecord) {
   const candidates = record.sources.flatMap((source, index) => {
     const url = new URL(source.url);
     if (source.archive_url || url.username || url.password || url.search) return [];
-    const hit = snapshot.archives.find((row) =>
+    const hit = archiveLookups.find((row) =>
       row.domain === record.domain && row.id === source.id && row.url === source.url &&
       row.accessed === source.accessed_on);
     if (!hit) return [];
