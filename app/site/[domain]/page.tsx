@@ -271,7 +271,7 @@ export default async function SitePage({ params }: Props) {
                   Listed because the names could be confused. This does not imply common ownership, copying or intent.
                 </p>
                 <ul className="border-t border-rule">
-                  {record.similar_names.map((entry) => (
+                  {record.similar_names.map((entry, i) => (
                     <li key={entry.domain} className="border-b border-rule py-3 wrap-anywhere">
                       <span className="font-mono">{entry.domain}</span>: {entry.note}
                       {refs("similar-" + i)}
