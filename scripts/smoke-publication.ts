@@ -25,6 +25,20 @@ function checkMetadata(html: string) {
   }
 }
 
+function checkCitations(html: string, sourceCount: number) {
+  const ids = [...html.matchAll(/\bid="((?:source|cite)-[^"]+)"/g)].map((m) => m[1]!);
+  const unique = new Set(ids);
+  assert.equal(unique.size, ids.length, "Duplicate source or citation target");
+  for (let i = 1; i <= sourceCount; i++) assert(unique.has("source-" + i), "Missing source entry");
+  const links = new Set([...html.matchAll(/href="#((?:source|cite)-[^"]+)"/g)].map((m) => m[1]!));
+  for (const target of links) assert(unique.has(target), "Missing reference target: " + target);
+  for (const id of ids.filter((value) => value.startsWith("cite-"))) {
+    assert(links.has(id), "Missing return link: " + id);
+    assert(links.has("source-" + id.split("-").at(-1)), "Missing source link: " + id);
+  }
+  if (sourceCount) assert(ids.some((id) => id.startsWith("cite-")), "Missing citations");
+}
+
 async function main() {
   const records = getRecords(undefined, true);
   const published = records.filter((r) => !r.draft);
@@ -83,7 +97,10 @@ async function main() {
       const res = await request(`/site/${record.domain}`);
       assert.equal(res.status, record.draft ? 404 : 200, `Unexpected route status for ${record.domain}`);
       const body = await res.text();
-      if (!record.draft) checkMetadata(body);
+      if (!record.draft) {
+        checkMetadata(body);
+        checkCitations(body, record.sources.length);
+      }
       if (!record.draft) assert(body.includes(record.domain), "Published record page is missing its domain");
     }
     for (const route of ["/methodology", "/corrections", "/robots.txt"]) {

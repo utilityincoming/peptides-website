@@ -32,24 +32,26 @@ export default function HomePage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(dataset).replace(/</g, "\\u003c") }} />
-      <section aria-labelledby="register-heading">
-        <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-link">
-          Public domain records
-        </p>
-        <h1 id="register-heading" className="max-w-4xl text-3xl font-bold tracking-tight sm:text-5xl">
-          Peptide website records
-        </h1>
-        <p className="mt-3 max-w-3xl text-base text-muted sm:text-lg">
-          A public, sourced record of websites that sell peptides.
-        </p>
+      <section aria-labelledby="register-heading" className="register-intro">
+        <div>
+          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-link">
+            Public domain records
+          </p>
+          <h1 id="register-heading" className="page-title">
+            Peptide website records
+          </h1>
+          <p className="mt-3 max-w-3xl text-base text-muted sm:text-lg">
+            A public, sourced record of websites that sell peptides.
+          </p>
+        </div>
         {stats.count < milestone && (
-          <div className="mt-5 border-y border-rule py-4">
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <div className="milestone">
+            <div className="grid gap-2">
               <p className="font-semibold tabular-nums">{stats.count} of {milestone} hand-checked records</p>
               <progress aria-label="Published records toward the first 25" value={stats.count} max={milestone}
-                className="h-2 w-40 accent-link" />
+                className="w-full accent-link" />
             </div>
-            <p className="mt-2 max-w-3xl text-sm text-muted">
+            <p className="mt-3 text-sm leading-relaxed text-muted">
               A person checks each record before publication. Each observation cites the pages checked and the date.
               {" "}<Link href="/methodology">How records are made</Link>
             </p>
@@ -57,15 +59,15 @@ export default function HomePage() {
         )}
       </section>
       <RecordSearch records={records.map(summarize)} />
-      <section aria-labelledby="dataset-heading" className="mt-10 border-t border-rule-strong pt-5">
-        <h2 id="dataset-heading" className="text-xl font-semibold">Published dataset</h2>
+      <section aria-labelledby="dataset-heading" className="dataset mt-12 border-t border-rule-strong pt-6">
+        <h2 id="dataset-heading" className="section-title">Published dataset</h2>
         <p className="mt-1 text-sm text-muted">
           {stats.count} published {stats.count === 1 ? "record" : "records"} in the full dataset. Search filters do not change these counts.
           {" "}<a href="/dataset.json">View the dated records and sources (JSON)</a>
         </p>
-        <div className="mt-4 grid gap-6 sm:grid-cols-2 sm:gap-10">
+        <div className="mt-6 grid gap-7 sm:grid-cols-2 sm:gap-12">
           <div>
-            <h3 className="font-semibold">Last recorded status</h3>
+            <h3 className="border-b border-rule-strong pb-2 font-semibold">Last recorded status</h3>
             <dl>
               {stats.statuses.map(({ status, total }) => (
                 <div key={status} className="flex justify-between border-b border-rule py-2">
@@ -75,7 +77,7 @@ export default function HomePage() {
             </dl>
           </div>
           <div>
-            <h3 className="font-semibold">Disclosures marked “Found”</h3>
+            <h3 className="border-b border-rule-strong pb-2 font-semibold">Disclosures marked “Found”</h3>
             <dl>
               {stats.disclosures.map(({ field, found, percent }) => (
                 <div key={field} className="flex justify-between gap-2 border-b border-rule py-2">

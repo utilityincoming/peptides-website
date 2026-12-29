@@ -12,7 +12,7 @@ import { StatusLabel } from "./status-label";
 const STATUSES = Object.keys(STATUS_LABELS) as SiteStatus[];
 const DISCLOSURES = Object.keys(DISCLOSURE_LABELS) as (keyof typeof DISCLOSURE_LABELS)[];
 
-const CONTROL = "w-full rounded-[3px] border border-rule-strong bg-sheet px-3 py-2.5 text-base text-ink placeholder:text-muted";
+const CONTROL = "h-12 min-w-0 w-full rounded-[3px] border border-rule-strong bg-sheet px-3 py-2.5 text-base text-ink placeholder:text-muted";
 
 export function RecordSearch({ records }: { records: RecordSummary[] }) {
   const search = useRef<HTMLInputElement>(null);
@@ -44,10 +44,10 @@ export function RecordSearch({ records }: { records: RecordSummary[] }) {
       <form
         role="search"
         onSubmit={(event) => event.preventDefault()}
-        className="mt-6 grid grid-cols-2 gap-4 rounded-[4px] border border-rule bg-sheet p-4 sm:p-5 md:grid-cols-[2fr_1fr_1.4fr]"
+        className="mt-7 grid gap-3 border-y border-rule-strong py-5 min-[30rem]:grid-cols-[2fr_3fr] md:grid-cols-[minmax(0,2fr)_minmax(9rem,1fr)_minmax(14rem,1.25fr)] md:gap-5"
       >
-        <div className="max-md:col-span-2">
-          <label htmlFor="domain-search" className="mb-1 block font-semibold">
+        <div className="min-w-0 min-[30rem]:max-md:col-span-2">
+          <label htmlFor="domain-search" className="mb-1.5 block text-sm font-semibold">
             Search by domain
           </label>
           <input
@@ -65,7 +65,7 @@ export function RecordSearch({ records }: { records: RecordSummary[] }) {
           />
         </div>
         <div>
-          <label htmlFor="status-filter" className="mb-1 block font-semibold">
+          <label htmlFor="status-filter" className="mb-1.5 block text-sm font-semibold">
             Status
           </label>
           <select
@@ -81,7 +81,7 @@ export function RecordSearch({ records }: { records: RecordSummary[] }) {
           </select>
         </div>
         <div>
-          <label htmlFor="sort-order" className="mb-1 block font-semibold">
+          <label htmlFor="sort-order" className="mb-1.5 block text-sm font-semibold">
             Sort by
           </label>
           <select
@@ -96,7 +96,7 @@ export function RecordSearch({ records }: { records: RecordSummary[] }) {
           </select>
         </div>
       </form>
-      <p role="status" className="mt-4 wrap-anywhere text-muted">{describeResults()}</p>
+      <p role="status" className="mt-5 wrap-anywhere text-sm font-semibold text-muted">{describeResults()}</p>
       {matches.length === 0 && (
         <div className="mt-2 border-l-2 border-link bg-sheet p-4">
           <p>Try part of a domain or choose a different status. The register is incomplete.</p>
@@ -108,41 +108,41 @@ export function RecordSearch({ records }: { records: RecordSummary[] }) {
       )}
       {matches.length > 0 && (
         <>
-          <p className="mt-2 text-sm text-muted lg:hidden">Scroll across the table for dates and disclosures.</p>
-          <div role="region" aria-label="Site records" tabIndex={0} className="mt-2 max-w-full overflow-x-auto">
-            <table className="w-full min-w-[64rem] border-collapse border-y border-rule-strong bg-sheet text-left">
+          <div className="mt-2">
+            <table role="table" className="register-table">
               <caption className="sr-only">Site records</caption>
-              <thead className="align-bottom text-sm text-muted">
-                <tr className="border-b border-rule-strong">
-                  <th scope="col" className="px-2 py-1.5 font-medium">Domain</th>
-                  <th scope="col" className="px-2 py-1.5 font-medium">Status</th>
-                  <th scope="col" className="px-2 py-1.5 font-medium">Last checked</th>
-                  <th scope="col" className="px-2 py-1.5 font-medium">Registered</th>
+              <thead role="rowgroup" className="align-bottom text-sm text-muted">
+                <tr role="row" className="border-b border-rule-strong">
+                  <th role="columnheader" scope="col" className="px-2 py-1.5 font-medium">Domain</th>
+                  <th role="columnheader" scope="col" className="px-2 py-1.5 font-medium">Status</th>
+                  <th role="columnheader" scope="col" className="px-2 py-1.5 font-medium">Last checked</th>
+                  <th role="columnheader" scope="col" className="px-2 py-1.5 font-medium">Registered</th>
                   {DISCLOSURES.map((field) => (
-                    <th key={field} scope="col" className="px-2 py-1.5 font-medium">
+                    <th role="columnheader" key={field} scope="col" className="px-2 py-1.5 font-medium">
                       {DISCLOSURE_LABELS[field]}
                     </th>
                   ))}
                 </tr>
               </thead>
               {matches.map((record) => (
-                <tbody key={record.domain} className="border-b border-rule align-top last:border-0">
-                  <tr>
-                    <th scope="row" className="px-2 py-2 font-normal">
-                      <Link href={`/site/${record.domain}`} className="font-mono wrap-anywhere max-sm:text-[0.8125rem]">
+                <tbody role="rowgroup" key={record.domain} className="border-b border-rule align-top last:border-0">
+                  <tr role="row">
+                    <th role="rowheader" scope="row" className="px-2 py-2 font-normal">
+                      <Link href={`/site/${record.domain}`} className="font-mono font-semibold wrap-anywhere">
                         {record.domain}
                       </Link>
                       {record.affiliated && <span className="block text-sm">Affiliated with this project&apos;s operator</span>}
                       {record.draft && <span className="block text-sm">Draft, not published</span>}
                     </th>
-                    <td className="px-2 py-2"><StatusLabel status={record.status} /></td>
-                    <td className="px-2 py-2 whitespace-nowrap">{record.last_checked ?? "Not yet"}</td>
-                    <td className="px-2 py-2 whitespace-nowrap">{record.registered_on ?? "Not recorded"}</td>
+                    <td role="cell" className="px-2 py-2"><span className="mobile-label" aria-hidden="true">Status</span><StatusLabel status={record.status} /></td>
+                    <td role="cell" className="px-2 py-2 whitespace-nowrap"><span className="mobile-label" aria-hidden="true">Last checked</span>{record.last_checked ?? "Not yet"}</td>
+                    <td role="cell" className="px-2 py-2 whitespace-nowrap"><span className="mobile-label" aria-hidden="true">Registered</span>{record.registered_on ?? "Not recorded"}</td>
                     {DISCLOSURES.map((field) => (
-                      <td key={field} className="px-2 py-2 text-sm">
+                      <td role="cell" key={field} className="px-2 py-2 text-sm">
+                        <span className="mobile-label" aria-hidden="true">{DISCLOSURE_LABELS[field]}</span>
                         {RESULT_LABELS[record.disclosures[field]]}
                         {record.checked_on[field] && (
-                          <span className="block text-xs text-muted">
+                          <span className="block text-[0.8125rem] leading-snug text-muted">
                             on the pages checked as of{" "}
                             <time className="whitespace-nowrap" dateTime={record.checked_on[field]}>{record.checked_on[field]}</time>
                           </span>
@@ -151,9 +151,9 @@ export function RecordSearch({ records }: { records: RecordSummary[] }) {
                     ))}
                   </tr>
                   {record.latest_change && (
-                    <tr>
-                      <td colSpan={4 + DISCLOSURES.length} className="px-2 pb-2 text-sm">
-                        <span className="block max-w-[min(80vw,48rem)] wrap-anywhere">
+                    <tr role="row">
+                      <td role="cell" colSpan={4 + DISCLOSURES.length} className="px-2 pb-2 text-sm">
+                        <span className="block max-w-[76ch] wrap-anywhere leading-relaxed">
                           <span className="text-muted">Latest entry, {record.latest_change.date}:</span>{" "}
                           {record.latest_change.change}
                         </span>
@@ -167,7 +167,7 @@ export function RecordSearch({ records }: { records: RecordSummary[] }) {
         </>
       )}
       {matches.length > 0 && (
-        <p className="mt-2 text-sm text-muted">
+        <p className="mt-4 max-w-[80ch] text-sm leading-relaxed text-muted">
           Status says whether the site is reachable, not whether it is selling. Disclosures say whether the site names
           each item, not whether the claim was checked. Open a record for dates and sources.
         </p>

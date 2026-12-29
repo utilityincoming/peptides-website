@@ -1,14 +1,15 @@
 /** Numbered links from a fact to its entries in the record's source list. */
-export function SourceRefs({ ids, order }: { ids: string[]; order: string[] }) {
+export function SourceRefs({ ids, order, field }: { ids: string[]; order: string[]; field: string }) {
   return [...new Set(ids)].map((id) => {
     const number = order.indexOf(id) + 1;
     if (number === 0) return null;
     return (
       <a
         key={id}
+        id={`cite-${field}-${number}`}
         href={`#source-${number}`}
         aria-label={`Source ${number}`}
-        className="ml-1 inline-block px-0.5 font-mono text-sm"
+        className="citation font-mono"
       >
         [{number}]
       </a>
