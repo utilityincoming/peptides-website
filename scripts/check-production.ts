@@ -1,10 +1,14 @@
+import { publicBoundary } from "../lib/public-boundary";
 import { isDeepStrictEqual } from "node:util";
-import { publishedDataset } from "../lib/dataset";
+import { getRecords } from "../lib/records";
+import { makeDataset } from "../lib/dataset";
 import { datasetSchema } from "../lib/dataset-schema";
 import { auditPublicLinks } from "../lib/public-links";
 import { isSitePublic, SITE_URL } from "../lib/site";
 
-const dataset = publishedDataset();
+const records = getRecords(undefined, true);
+const dataset = makeDataset(records);
+const boundaryIssues = publicBoundary(records);
 const routes = ["/", "/methodology", "/corrections", "/dataset",
   ...dataset.records.map((r) => "/site/" + r.domain)];
 const downloads = ["/dataset.json", "/dataset.schema.json"];
@@ -23,6 +27,7 @@ async function check(path: string, inspect: (body: string, headers: Headers) => 
     }
     const body = await response.text();
     try {
+      for (const issue of boundaryIssues(path, body)) problems.push(path + " " + issue);
       inspect(body, response.headers);
     } catch {
       problems.push(path + " unreadable response");

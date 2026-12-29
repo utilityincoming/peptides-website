@@ -1,3 +1,5 @@
+import { isDeepStrictEqual } from "node:util";
+import { publicBoundary } from "../lib/public-boundary";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { createServer } from "node:net";
@@ -120,7 +122,7 @@ function checkCitations(html: string, record: SiteRecord) {
 async function main() {
   const records = getRecords(undefined, true);
   const published = records.filter((r) => !r.draft);
-  const drafts = records.filter((r) => r.draft);
+  const boundaryIssues = publicBoundary(records);
   const port = await freePort();
   const base = `http://127.0.0.1:${port}`;
   const child = spawn(process.execPath, [path.join(process.cwd(), "node_modules/next/dist/bin/next"), "start", "-H", "127.0.0.1", "-p", String(port)], {
@@ -151,7 +153,7 @@ async function main() {
     const html = await home.text();
     const pages = new Map([["/", html]]);
     checkMetadata(html, "/");
-    assert.match(html, /property="og:image" content="https:\/\/peptides\.website\/opengraph-image/);
+    assert(html.includes('property="og:image" content="https://peptides.website/opengraph-image'), "Homepage image mismatch");
     await checkPng(await request("/opengraph-image"), 1200, 630);
     await checkPng(await request("/apple-icon"), 180, 180);
     const icon = await request("/icon.svg");
@@ -164,11 +166,7 @@ async function main() {
     assert.equal(structured.distribution.encodingFormat, "application/json");
     assert.equal(structured.distribution.contentUrl, SITE_URL + "/dataset.json");
     assert(html.includes('href="/methodology#reading"'));
-    assert.doesNotMatch(html, /<progress\b|hand-checked records|toward the first 25|\bof 25\b/i);
-    for (const draft of drafts) assert(!html.includes(draft.domain), "Draft domain on homepage");
     assert(html.includes('id="records"') && html.includes('id="dataset-heading"'));
-    const recordPaths = new Set([...html.matchAll(/href="(\/site\/[^"#]+)(?:#[^"]*)?"/g)].map((m) => m[1]!));
-    assert.deepEqual([...recordPaths].sort(), published.map((r) => `/site/${r.domain}`).sort(), "Homepage record links differ from published set");
 
     const dataset = await request("/dataset.json");
     assert.equal(dataset.status, 200);
@@ -176,7 +174,7 @@ async function main() {
     assert.equal(dataset.headers.get("content-disposition"), 'attachment; filename="peptides-website-records.json"');
     assert(dataset.headers.get("link")?.includes(SITE_URL + "/dataset.schema.json"));
     const raw = await dataset.text();
-    assert.equal(raw, JSON.stringify(makeDataset(records), null, 2) + "\n", "Unexpected dataset bytes");
+    assert(raw === JSON.stringify(makeDataset(records), null, 2) + "\n", "Unexpected dataset bytes");
     const schema = await request("/dataset.schema.json");
     assert.equal(schema.status, 200);
     assert.equal(schema.headers.get("x-robots-tag"), "noindex");
@@ -188,11 +186,10 @@ async function main() {
     const guideHtml = await guide.text();
     pages.set("/dataset", guideHtml);
     checkMetadata(guideHtml, "/dataset");
-    assert.deepEqual(structuredData(guideHtml, "Dataset"), structured);
+    assert(isDeepStrictEqual(structuredData(guideHtml, "Dataset"), structured), "Dataset metadata mismatch");
     assert(guideHtml.includes('href="/dataset.json"'));
     assert(guideHtml.includes('href="/dataset.schema.json"'));
     assert(guideHtml.replaceAll("<!-- -->", "").includes(Buffer.byteLength(raw).toLocaleString("en-US") + " bytes"));
-    for (const draft of drafts) assert(!guideHtml.includes(draft.domain), "Draft domain in guide");
 
     const sitemap = await request("/sitemap.xml");
     assert.equal(sitemap.status, 200);
@@ -200,11 +197,11 @@ async function main() {
     assert(xml.includes(`<loc>${SITE_URL}/dataset</loc>`));
     const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]!);
     const expected = ["/", "/dataset", "/methodology", "/corrections", ...published.map((r) => "/site/" + r.domain)];
-    assert.deepEqual(urls.sort(), expected.map((path) => SITE_URL + path).sort(), "Unexpected sitemap URLs");
+    assert(isDeepStrictEqual(urls.sort(), expected.map((path) => SITE_URL + path).sort()), "Unexpected sitemap URLs");
 
     for (const record of records) {
       const res = await request(`/site/${record.domain}`);
-      assert.equal(res.status, record.draft ? 404 : 200, `Unexpected route status for ${record.domain}`);
+      assert.equal(res.status, record.draft ? 404 : 200, record.draft ? "Unexpected draft route status" : `Unexpected route status for ${record.domain}`);
       const body = await res.text();
       const share = await request("/share/" + record.domain);
       if (record.draft) {
@@ -264,8 +261,8 @@ async function main() {
           : ["User-Agent: *", "Disallow: /"]);
       }
     }
-    for (const body of [...pages.values(), raw, xml]) {
-      assert.doesNotMatch(body, /remaining_to_25|drafts_requiring_human_review|publication_validation_issues|review:queue/);
+    for (const [route, body] of [...pages, ["/dataset.json", raw], ["/sitemap.xml", xml]] as const) {
+      assert.deepEqual(boundaryIssues(route, body), [], route + " public boundary");
     }
     const audit = auditPublicLinks(pages, ["/dataset.json", "/dataset.schema.json"]);
     assert.deepEqual(audit.issues, []);
