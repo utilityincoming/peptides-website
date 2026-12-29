@@ -5,6 +5,7 @@ import { normalizeQuery } from "./search";
 export type RecordSummary = Pick<SiteRecord, "domain" | "draft" | "status" | "last_checked" | "registered_on"> & {
   affiliated: boolean;
   disclosures: Record<(typeof DISCLOSURE_FIELDS)[number], SiteRecord["disclosures"]["address"]["result"]>;
+  checked_on: Record<(typeof DISCLOSURE_FIELDS)[number], string | null>;
   latest_change: { date: string; change: string } | null;
 };
 
@@ -22,6 +23,12 @@ export function summarize(record: SiteRecord): RecordSummary {
       address: record.disclosures.address.result,
       testing_lab: record.disclosures.testing_lab.result,
       refund_policy: record.disclosures.refund_policy.result,
+    },
+    checked_on: {
+      legal_entity: record.disclosures.legal_entity.checked_on,
+      address: record.disclosures.address.checked_on,
+      testing_lab: record.disclosures.testing_lab.checked_on,
+      refund_policy: record.disclosures.refund_policy.checked_on,
     },
     latest_change: latest ? { date: latest.date, change: latest.change } : null,
   };

@@ -19,6 +19,12 @@ async function freePort(): Promise<number> {
   return address.port;
 }
 
+function checkMetadata(html: string) {
+  for (const property of ["title", "description", "url", "type"]) {
+    assert(html.includes(`property="og:${property}"`), `Missing og:${property}`);
+  }
+}
+
 async function main() {
   const records = getRecords(undefined, true);
   const published = records.filter((r) => !r.draft);
@@ -51,6 +57,13 @@ async function main() {
     assert.equal(home.headers.get("referrer-policy"), "same-origin");
     assert.equal(home.headers.get("x-dns-prefetch-control"), "off");
     const html = await home.text();
+    checkMetadata(html);
+    const json = html.match(/<script[^>]*type="application\/ld\+json"[^>]*>(.*?)<\/script>/s)?.[1];
+    assert(json, "Missing dataset metadata");
+    const structured = JSON.parse(json);
+    assert.equal(structured["@type"], "Dataset");
+    assert.equal(structured.distribution.contentUrl, SITE_URL + "/dataset.json");
+    assert.equal(html.includes("<progress"), published.length < 25);
     const recordPaths = new Set([...html.matchAll(/href="(\/site\/[^"]+)"/g)].map((m) => m[1]!));
     assert.deepEqual([...recordPaths].sort(), published.map((r) => `/site/${r.domain}`).sort(), "Homepage record links differ from published set");
 
@@ -70,12 +83,14 @@ async function main() {
       const res = await request(`/site/${record.domain}`);
       assert.equal(res.status, record.draft ? 404 : 200, `Unexpected route status for ${record.domain}`);
       const body = await res.text();
+      if (!record.draft) checkMetadata(body);
       if (!record.draft) assert(body.includes(record.domain), "Published record page is missing its domain");
     }
     for (const route of ["/methodology", "/corrections", "/robots.txt"]) {
       const res = await request(route);
       assert.equal(res.status, 200, `${route} must exist`);
       const body = await res.text();
+      if (route !== "/robots.txt") checkMetadata(body);
       if (route === "/robots.txt" && process.env.SITE_PUBLIC !== "true") assert(/Disallow:\s*\//i.test(body), "Default robots policy must disallow crawling");
     }
     console.log(`Publication smoke passed: ${published.length} published, ${drafts.length} draft routes excluded; homepage, sitemap, dataset and privacy headers checked.`);
