@@ -3,7 +3,7 @@ import { DISCLOSURE_FIELDS, SCALAR_FACTS, type SiteRecord } from "./schema";
 import { todayUtc } from "./validate";
 
 export const REMINDER_DAYS = 30;
-const MILESTONE = 25;
+export const MILESTONE = 25;
 
 export function queueOptions(args: string[]) {
   let summary = false;

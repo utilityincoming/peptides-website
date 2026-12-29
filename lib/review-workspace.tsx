@@ -5,7 +5,7 @@ import { isListedHost } from "./links";
 import { HUMAN_REVIEW, waybackSearch } from "./publication";
 import { DISCLOSURE_FIELDS, type SiteRecord } from "./schema";
 
-import { REMINDER_DAYS, sourceAges } from "./editorial-review";
+import { MILESTONE, REMINDER_DAYS, sourceAges } from "./editorial-review";
 import { todayUtc } from "./validate";
 import { reviewEvidence } from "./review-evidence";
 
@@ -16,6 +16,9 @@ const styles = `
   h1,h2,h3,p { margin:0 0 .55rem }
   h1 { font:normal clamp(30px,4vw,46px)/1.15 Georgia,serif }
   h2 { font-size:19px } h3,small { font-size:14px; color:#475e70 }
+  .backlog { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap:.5rem 2rem; padding-left:2rem }
+  .backlog li { background:white; padding:.6rem; border-left:3px solid #18547b }
+  .backlog small { display:block }
   header { margin-bottom:24px; max-width:76ch }
   a { color:#18547b; text-underline-offset:3px }
   :focus-visible { outline:3px solid #256387; outline-offset:3px }
@@ -27,12 +30,12 @@ const styles = `
   legend { font-weight:600 }
   .evidence { padding:12px; background:#eef3f5; margin:10px 0; border-left:3px solid #47677c }
   @supports selector(:has(*)) {
-    body:has(#reminders:checked) details:not(.reminders),
-    body:has(#issues:checked) details:not(.issues),
-    body:has(#disclosures:checked) details:not(.disclosures),
-    body:has(#registry:checked) details:not(.registry),
-    body:has(#archives:checked) details:not(.archives),
-    body:has(#letters:checked) details:not(.letters) { display:none }
+    body:has(#reminders:checked) details:not(:target):not(.reminders),
+    body:has(#issues:checked) details:not(:target):not(.issues),
+    body:has(#disclosures:checked) details:not(:target):not(.disclosures),
+    body:has(#registry:checked) details:not(:target):not(.registry),
+    body:has(#archives:checked) details:not(:target):not(.archives),
+    body:has(#letters:checked) details:not(:target):not(.letters) { display:none }
   }
   @supports not selector(:has(*)) { fieldset { display:none } }
   .columns,.dates { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px }
@@ -82,7 +85,7 @@ function Draft({ entry, all, single }: { entry: Entry; all: readonly SiteRecord[
     return <a href={url} target="_blank" rel="nofollow noopener noreferrer">{title}</a>;
   }
   return (
-    <details className={categories(entry).join(" ")} open={single}>
+    <details id={`draft-${r.domain}`} className={categories(entry).join(" ")} open={single}>
       <summary><code>{r.domain}</code>
         <small>Draft · Publication issues: {review.publication_validation_issues.length} · Unchecked disclosures: {review.disclosures_not_checked.length} · Sources: {r.sources.length} · Source reminders: {entry.ages.filter((s) => s.reminder).length}</small>
         <small>{!review.registered_on_recorded && "Registry date unrecorded · "}Archive candidates: {candidates.length} · FDA reviews: {letters.length}</small>
@@ -184,6 +187,10 @@ export function renderWorkspace(records: readonly SiteRecord[], domain?: string)
   if (!drafts.length) return null;
   const today = todayUtc();
   const entries = drafts.map((record) => ({ ...reviewEvidence(record), ages: sourceAges(record, today) }));
+  const published = records.filter((r) => !r.draft).map((r) => r.domain).sort();
+  const candidates = entries.slice().sort((a, b) =>
+    a.review.publication_validation_issues.length - b.review.publication_validation_issues.length ||
+    a.record.domain.localeCompare(b.record.domain));
   const filters = [
     ["all", "All drafts"], ["issues", "Publication issues"], ["reminders", "Source reminders"],
     ["disclosures", "Unchecked disclosures"], ["registry", "Missing registry dates"],
@@ -212,6 +219,23 @@ export function renderWorkspace(records: readonly SiteRecord[], domain?: string)
             {" · "}Archive candidates: {entries.flatMap((e) => e.candidates).length}
             {" · "}FDA reviews: {entries.flatMap((e) => e.letters).length}</p>
         </header>
+        {!domain && <section aria-labelledby="backlog">
+          <h2 id="backlog">First {MILESTONE} records · {published.length} published · {Math.max(0, MILESTONE - published.length)} remaining</h2>
+          <p>Positions reflect this snapshot. Drafts with fewer validation issues appear first. Select a draft to jump to its checklist.</p>
+          <ol className="backlog">
+            {Array.from({ length: MILESTONE }, (_, i) => {
+              const live = published[i];
+              if (live) return <li key={i}>{live}<small>Published</small></li>;
+              const entry = candidates[i - published.length];
+              if (!entry) return <li key={i}>Open slot<small>Identify a domain</small></li>;
+              const issues = entry.review.publication_validation_issues.length;
+              return <li key={i}>
+                <a href={`#draft-${entry.record.domain}`}>{entry.record.domain}</a>
+                <small>{issues ? `Resolve validation issues (${issues})` : "Needs human review"}</small>
+              </li>;
+            })}
+          </ol>
+        </section>}
         {!domain && <fieldset>
           <legend>Filter by task · counts are drafts</legend>
           {filters.map(([id, label]) => {

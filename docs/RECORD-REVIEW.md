@@ -40,7 +40,7 @@ npm run review:queue -- --days 14
 - The queue counts each source entry once per record, even if several fields cite it. The default reminder begins 30 UTC calendar days after `accessed_on`, including day 30. The local workspace uses that default for its **Source reminders** filter. Regenerate the workspace to update the ages.
 - Match a reminder's domain, source ID and access date to the source in the record. The field list uses zero-based array positions. For a current observation, check the exact cited page and record any change with dated evidence. Keep historical evidence and its original dates. Never advance a date just to clear a reminder.
 - An older access date alone says nothing about whether a page changed, remains reachable or supports a claim. Reminders do not affect validation, publication or the order of public records. Sources without a recorded entry have no age to calculate.
-- CI prints aggregate counts on pull requests and pushes to main. The queue reads local data only. It does not probe sites, schedule checks, save reports or change records. Keep detailed output local.
+- CI checks the command without printing the queue summary. Run `npm run review:workspace` locally for numbered slots 1–25. Published domains appear alphabetically, followed by drafts ordered by validation issue count and domain, then open slots. Positions can change after edits. All drafts remain available below the list. Single-domain worksheets omit the backlog. The queue reads local data only. It does not probe sites, schedule checks, save reports or change records. Keep detailed output local.
 
 ## Field checklist
 

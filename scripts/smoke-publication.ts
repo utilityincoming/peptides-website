@@ -163,7 +163,9 @@ async function main() {
     assert.equal(structured.distribution["@type"], "DataDownload");
     assert.equal(structured.distribution.encodingFormat, "application/json");
     assert.equal(structured.distribution.contentUrl, SITE_URL + "/dataset.json");
-    assert.equal(html.includes("<progress"), published.length < 25);
+    assert(html.includes('href="/methodology#reading"'));
+    assert.doesNotMatch(html, /<progress\b|hand-checked records|toward the first 25|\bof 25\b/i);
+    for (const draft of drafts) assert(!html.includes(draft.domain), "Draft domain on homepage");
     assert(html.includes('id="records"') && html.includes('id="dataset-heading"'));
     const recordPaths = new Set([...html.matchAll(/href="(\/site\/[^"#]+)(?:#[^"]*)?"/g)].map((m) => m[1]!));
     assert.deepEqual([...recordPaths].sort(), published.map((r) => `/site/${r.domain}`).sort(), "Homepage record links differ from published set");
@@ -262,10 +264,13 @@ async function main() {
           : ["User-Agent: *", "Disallow: /"]);
       }
     }
+    for (const body of [...pages.values(), raw, xml]) {
+      assert.doesNotMatch(body, /remaining_to_25|drafts_requiring_human_review|publication_validation_issues|review:queue/);
+    }
     const audit = auditPublicLinks(pages, ["/dataset.json", "/dataset.schema.json"]);
     assert.deepEqual(audit.issues, []);
     console.log("Internal links checked", audit.checked);
-    console.log(`Publication smoke passed: ${published.length} published, ${drafts.length} draft routes excluded; homepage, sitemap, dataset and privacy headers checked.`);
+    console.log(`Publication smoke passed: ${published.length} published, draft routes excluded; homepage, sitemap, dataset and privacy headers checked.`);
   } finally {
     child.kill();
   }
