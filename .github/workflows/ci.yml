@@ -31,10 +31,6 @@ jobs:
       - name: Validate local review summary
         run: npm run --silent review:queue -- --summary > /dev/null
       - run: npm test
-      - name: One-time public deployment verification
-        if: github.head_ref == 'codex/launch-audit'
-        continue-on-error: true
-        run: npm run check:production
       # Before the build on purpose: typecheck must not rely on build output.
       - run: npm run typecheck
       - run: npm run build

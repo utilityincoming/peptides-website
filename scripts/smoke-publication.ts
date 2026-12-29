@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import { publicBoundary } from "../lib/public-boundary";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
@@ -152,7 +153,7 @@ async function main() {
     const html = await home.text();
     const pages = new Map([["/", html]]);
     checkMetadata(html, "/");
-    assert.match(html, /property="og:image" content="https:\/\/peptides\.website\/opengraph-image/);
+    assert(html.includes('property="og:image" content="https://peptides.website/opengraph-image'), "Homepage image mismatch");
     await checkPng(await request("/opengraph-image"), 1200, 630);
     await checkPng(await request("/apple-icon"), 180, 180);
     const icon = await request("/icon.svg");
@@ -185,7 +186,7 @@ async function main() {
     const guideHtml = await guide.text();
     pages.set("/dataset", guideHtml);
     checkMetadata(guideHtml, "/dataset");
-    assert.deepEqual(structuredData(guideHtml, "Dataset"), structured);
+    assert(isDeepStrictEqual(structuredData(guideHtml, "Dataset"), structured), "Dataset metadata mismatch");
     assert(guideHtml.includes('href="/dataset.json"'));
     assert(guideHtml.includes('href="/dataset.schema.json"'));
     assert(guideHtml.replaceAll("<!-- -->", "").includes(Buffer.byteLength(raw).toLocaleString("en-US") + " bytes"));
@@ -196,7 +197,7 @@ async function main() {
     assert(xml.includes(`<loc>${SITE_URL}/dataset</loc>`));
     const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]!);
     const expected = ["/", "/dataset", "/methodology", "/corrections", ...published.map((r) => "/site/" + r.domain)];
-    assert.deepEqual(urls.sort(), expected.map((path) => SITE_URL + path).sort(), "Unexpected sitemap URLs");
+    assert(isDeepStrictEqual(urls.sort(), expected.map((path) => SITE_URL + path).sort()), "Unexpected sitemap URLs");
 
     for (const record of records) {
       const res = await request(`/site/${record.domain}`);
