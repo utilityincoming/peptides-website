@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Analytics } from "@vercel/analytics/next";
 import { BrandMark } from "@/components/brand-mark";
+import { SearchProvider } from "@/components/search-state";
 import { SiteNav } from "@/components/site-nav";
 import { REPO_URL, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
@@ -36,7 +37,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           </div>
         </header>
         <main id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl min-w-0 flex-1 px-4 pb-14 pt-7 outline-none sm:px-6 sm:pt-12">
-          {children}
+          <SearchProvider>{children}</SearchProvider>
         </main>
         <footer className="border-t border-rule bg-sheet text-sm leading-relaxed text-muted">
           <div className="mx-auto grid max-w-6xl gap-3 px-4 py-7 sm:px-6 lg:grid-cols-2 lg:gap-12">

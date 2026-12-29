@@ -93,7 +93,8 @@ async function main() {
     assert.equal(structured["@type"], "Dataset");
     assert.equal(structured.distribution.contentUrl, SITE_URL + "/dataset.json");
     assert.equal(html.includes("<progress"), published.length < 25);
-    const recordPaths = new Set([...html.matchAll(/href="(\/site\/[^"]+)"/g)].map((m) => m[1]!));
+    assert(html.includes('id="records"') && html.includes('id="dataset-heading"'));
+    const recordPaths = new Set([...html.matchAll(/href="(\/site\/[^"#]+)(?:#[^"]*)?"/g)].map((m) => m[1]!));
     assert.deepEqual([...recordPaths].sort(), published.map((r) => `/site/${r.domain}`).sort(), "Homepage record links differ from published set");
 
     const dataset = await request("/dataset.json");
@@ -122,6 +123,11 @@ async function main() {
         assert(body.includes(`property="og:image" content="${card}"`), "Missing record Open Graph image");
         assert(body.includes(`name="twitter:image" content="${card}"`), "Missing record Twitter image");
         assert(body.includes(SITE_URL + "/site/" + record.domain), "Missing record URL");
+        for (const section of ["sources", "history"]) {
+          assert(html.includes(`href="/site/${record.domain}#${section}"`));
+          assert(body.includes(`id="${section}"`));
+        }
+        assert(body.includes('href="/#records"'));
         checkMetadata(body);
         checkCitations(body, record.sources.length);
       }

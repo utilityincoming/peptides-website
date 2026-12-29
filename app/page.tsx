@@ -58,9 +58,11 @@ export default function HomePage() {
           </div>
         )}
       </section>
-      <RecordSearch records={records.map(summarize)} />
+      <section id="records" tabIndex={-1} aria-label="Record search" className="scroll-mt-4">
+        <RecordSearch records={records.map(summarize)} />
+      </section>
       <section aria-labelledby="dataset-heading" className="dataset mt-12 border-t border-rule-strong pt-6">
-        <h2 id="dataset-heading" className="section-title">Published dataset</h2>
+        <h2 id="dataset-heading" tabIndex={-1} className="section-title scroll-mt-4">Published dataset</h2>
         <p className="mt-1 text-sm text-muted">
           {stats.count} published {stats.count === 1 ? "record" : "records"} in the full dataset. Search filters do not change these counts.
           {" "}<a href="/dataset.json">View the dated records and sources (JSON)</a>
