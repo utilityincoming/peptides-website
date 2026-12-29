@@ -9,6 +9,22 @@ The first milestone is 25 **human-checked published records**, not 25 domain nam
 5. Review for personal information, neutral wording and correct source references. A person alone changes `draft` to `false` after checking the record. Log any accepted corrections; do not silently rewrite history.
 6. Run the validation, tests, typecheck and build commands. Inspect the record and its references in development, then review the publication PR. Run the local production smoke test after building (`npm run smoke:publication`); CI does this automatically. The smoke test checks homepage record links, dossier routes, datasets, sitemap and selected privacy headers against the current published set, and verifies every draft route returns 404. CI also runs a second disposable build using a synthetic record on the reserved example.com domain to exercise the published route. The fixture is never committed or deployed. The checks do not contact listed sites or establish the truth of any record.
 
+## Source access dates and the publication queue
+
+Run the queue before a publication review or when checking the published register. The first output line from the script is an aggregate JSON summary. For that line alone, use the second command. The third sets a different reminder interval for one run.
+
+```powershell
+npm run review:queue
+npm run --silent review:queue -- --summary
+npm run review:queue -- --days 14
+```
+
+- The milestone counts published records only. Each draft appears in one of two validation counts. Both groups need a human check. The field breakdown counts each affected draft once per field, so counts across fields can overlap. The local workspace has a **Publication issues** filter for drafts with validation issues.
+- The queue counts each source entry once per record, even if several fields cite it. The default reminder begins 30 UTC calendar days after `accessed_on`, including day 30. The local workspace uses that default for its **Source reminders** filter. Regenerate the workspace to update the ages.
+- Match a reminder's domain, source ID and access date to the source in the record. The field list uses zero-based array positions. For a current observation, check the exact cited page and record any change with dated evidence. Keep historical evidence and its original dates. Never advance a date just to clear a reminder.
+- An older access date alone says nothing about whether a page changed, remains reachable or supports a claim. Reminders do not affect validation, publication or the order of public records. Sources without a recorded entry have no age to calculate.
+- CI prints aggregate counts on pull requests and pushes to main. The queue reads local data only. It does not probe sites, schedule checks, save reports or change records. Keep detailed output local.
+
 ## Field checklist
 
 See the [2026-12-28 founding draft review](FOUNDING-REVIEW.md) for the initial evidence inventory. Regenerate the checklist locally for the current draft set or a single draft.

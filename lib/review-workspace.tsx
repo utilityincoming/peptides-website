@@ -5,6 +5,8 @@ import { isListedHost } from "./links";
 import { HUMAN_REVIEW, waybackSearch } from "./publication";
 import { DISCLOSURE_FIELDS, type SiteRecord } from "./schema";
 
+import { REMINDER_DAYS, sourceAges } from "./editorial-review";
+import { todayUtc } from "./validate";
 import { reviewEvidence } from "./review-evidence";
 
 const styles = `
@@ -25,6 +27,8 @@ const styles = `
   legend { font-weight:600 }
   .evidence { padding:12px; background:#eef3f5; margin:10px 0; border-left:3px solid #47677c }
   @supports selector(:has(*)) {
+    body:has(#reminders:checked) details:not(.reminders),
+    body:has(#issues:checked) details:not(.issues),
     body:has(#disclosures:checked) details:not(.disclosures),
     body:has(#registry:checked) details:not(.registry),
     body:has(#archives:checked) details:not(.archives),
@@ -52,11 +56,13 @@ function Task({ children }: { children: ReactNode }) {
   return <label><input type="checkbox" autoComplete="off" /><span>{children}</span></label>;
 }
 
-type Entry = ReturnType<typeof reviewEvidence>;
+type Entry = ReturnType<typeof reviewEvidence> & { ages: ReturnType<typeof sourceAges> };
 
-function categories({ review, candidates, letters }: Entry) {
+function categories({ review, candidates, letters, ages }: Entry) {
   return [
     "all",
+    ages.some((s) => s.reminder) && "reminders",
+    review.publication_validation_issues.length && "issues",
     review.disclosures_not_checked.length && "disclosures",
     !review.registered_on_recorded && "registry",
     candidates.length && "archives",
@@ -78,7 +84,7 @@ function Draft({ entry, all, single }: { entry: Entry; all: readonly SiteRecord[
   return (
     <details className={categories(entry).join(" ")} open={single}>
       <summary><code>{r.domain}</code>
-        <small>Draft · Publication issues: {review.publication_validation_issues.length} · Unchecked disclosures: {review.disclosures_not_checked.length} · Sources: {r.sources.length}</small>
+        <small>Draft · Publication issues: {review.publication_validation_issues.length} · Unchecked disclosures: {review.disclosures_not_checked.length} · Sources: {r.sources.length} · Source reminders: {entry.ages.filter((s) => s.reminder).length}</small>
         <small>{!review.registered_on_recorded && "Registry date unrecorded · "}Archive candidates: {candidates.length} · FDA reviews: {letters.length}</small>
       </summary>
       <div className="columns">
@@ -145,6 +151,7 @@ function Draft({ entry, all, single }: { entry: Entry; all: readonly SiteRecord[
           {r.sources.map((s, i) => (
             <article key={s.id} id={anchor(i)} tabIndex={-1}>
               <h3>[{i + 1}] {s.id} · {s.kind} · Accessed {s.accessed_on}</h3>
+              <p>{entry.ages[i]!.age_days} days since access{entry.ages[i]!.reminder && " · Review reminder"}</p>
               <p>{external(s.url, s.url)}</p>
               {s.archive_url && <p>{external(s.archive_url, "Recorded archive copy")}</p>}
               {s.archive_note && <p>Archive note · {s.archive_note}</p>}
@@ -174,9 +181,11 @@ function Draft({ entry, all, single }: { entry: Entry; all: readonly SiteRecord[
 export function renderWorkspace(records: readonly SiteRecord[], domain?: string) {
   const drafts = records.filter((r) => r.draft && (domain === undefined || domain === r.domain));
   if (!drafts.length) return null;
-  const entries = drafts.map(reviewEvidence);
+  const today = todayUtc();
+  const entries = drafts.map((record) => ({ ...reviewEvidence(record), ages: sourceAges(record, today) }));
   const filters = [
-    ["all", "All drafts"], ["disclosures", "Unchecked disclosures"], ["registry", "Missing registry dates"],
+    ["all", "All drafts"], ["issues", "Publication issues"], ["reminders", "Source reminders"],
+    ["disclosures", "Unchecked disclosures"], ["registry", "Missing registry dates"],
     ["archives", "Archive candidates"], ["letters", "FDA reviews"],
   ] as const;
   return "<!doctype html>" + renderToStaticMarkup(
@@ -192,10 +201,11 @@ export function renderWorkspace(records: readonly SiteRecord[], domain?: string)
       </head>
       <body>
         <header id="queue">
-          <small>peptides.website · Local snapshot · {new Date().toISOString().slice(0, 10)} UTC</small>
+          <small>peptides.website · Local snapshot · {today} UTC</small>
           <h1>Draft review</h1>
           <p>Drafts in this file: {drafts.length}. Expand a record and follow its numbered references.
             Checkboxes are temporary. Only a person can publish a record after manual review.</p>
+          <p>Source reminders appear {REMINDER_DAYS} days after access. Age alone does not establish a change.</p>
           <p>Unchecked disclosures: {entries.flatMap((e) => e.review.disclosures_not_checked).length}
             {" · "}Missing registry dates: {entries.filter((e) => !e.review.registered_on_recorded).length}
             {" · "}Archive candidates: {entries.flatMap((e) => e.candidates).length}
