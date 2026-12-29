@@ -1,3 +1,4 @@
+import { captureDate } from "./archive-check";
 import snapshot from "../docs/review-evidence.json" with { type: "json" };
 import { publicationPreflight } from "./publication";
 import type { SiteRecord } from "./schema";
@@ -6,15 +7,19 @@ import type { SiteRecord } from "./schema";
 export function reviewEvidence(record: SiteRecord) {
   const review = publicationPreflight(record);
   const candidates = record.sources.flatMap((source, index) => {
-    if (source.archive_url) return [];
+    const url = new URL(source.url);
+    if (source.archive_url || url.username || url.password || url.search) return [];
     const hit = snapshot.archives.find((row) =>
       row.domain === record.domain && row.id === source.id && row.url === source.url &&
-      row.accessed === source.accessed_on && /^\d{14}$/.test(row.timestamp));
+      row.accessed === source.accessed_on);
     if (!hit) return [];
+    const date = captureDate(hit.timestamp);
+    if (!date || date > hit.checked) return [];
+    const timing = date < source.accessed_on ? "before" : date > source.accessed_on ? "after" : "on";
     const stamp = hit.timestamp.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)$/, "$1-$2-$3 $4:$5:$6 UTC");
     const replay = source.id === "rdap" ? null :
       "https://web.archive.org/web/" + hit.timestamp + "/" + source.url.split("#")[0];
-    return [{ index, stamp, replay, checked: hit.checked }];
+    return [{ index, stamp, replay, timing, checked: hit.checked }];
   });
 
   const letters = record.public_actions.flatMap((action) => {

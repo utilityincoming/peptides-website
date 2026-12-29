@@ -23,6 +23,7 @@
     "review:drafts": "tsx scripts/review-drafts.ts",
     "review:queue": "tsx scripts/review-queue.ts",
     "observe": "tsx scripts/observe.ts",
+    "check:citations": "tsx scripts/check-citations.ts",
     "check:production": "tsx scripts/check-production.ts",
     "smoke:publication": "tsx scripts/smoke-publication.ts"
   },

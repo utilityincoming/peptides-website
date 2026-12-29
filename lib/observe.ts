@@ -1,7 +1,7 @@
 import { Resolver } from "node:dns/promises";
 import { request } from "node:https";
 import { isIPv4 } from "node:net";
-import { domainSchema } from "./schema";
+import { domainSchema, type Source } from "./schema";
 
 export type HeadResponse = { status: number; location?: string };
 type Resolve = (domain: string) => Promise<string[]>;
@@ -48,13 +48,13 @@ async function resolvePublicCandidates(domain: string): Promise<string[]> {
 /** Connect only to the checked numeric IP; TLS and Host still use the domain.
  * Never follow a redirect or read response bodies. No cookies or auth.
  */
-async function head(domain: string, address: string): Promise<HeadResponse> {
+async function head(domain: string, address: string, path = "/"): Promise<HeadResponse> {
   return new Promise((resolve, reject) => {
     const req = request({
       hostname: address,
       servername: domain,
       port: 443,
-      path: "/",
+      path,
       method: "HEAD",
       agent: false,
       rejectUnauthorized: true,
@@ -102,4 +102,23 @@ export async function observeDomain(
   } catch {
     return { ...base, signal: "network_error" };
   }
+}
+
+/** Read only a recorded HTTPS path. Keep URLs, headers and redirects out of the report. */
+export async function observeCitation(
+  source: Source,
+  target: "source" | "archive",
+  resolve: Resolve = resolvePublicCandidates,
+  probe: (domain: string, address: string, path: string) => Promise<HeadResponse> = head,
+) {
+  const raw = target === "source" ? source.url : source.archive_url;
+  const skipped = { observed_at: new Date().toISOString(), signal: "skipped", https_head_status: null };
+  if (!raw || source.id === "rdap" || /(?:^|[./-])rdap(?:[./-]|$)/i.test(source.url)) return skipped;
+  const url = URL.parse(raw);
+  if (!url || url.protocol !== "https:" || url.username || url.password || url.search || url.port ||
+      !domainSchema.safeParse(url.hostname).success || url.pathname.startsWith("//")) return skipped;
+  const { observed_at, signal, https_head_status } = await observeDomain(
+    url.hostname, resolve, (domain, address) => probe(domain, address, url.pathname),
+  );
+  return { observed_at, signal, https_head_status };
 }
