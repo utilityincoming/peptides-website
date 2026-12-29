@@ -16,3 +16,8 @@ export function makeDataset(records: readonly SiteRecord[]) {
 export function publishedDataset(directory?: string) {
   return makeDataset(getRecords(directory, false));
 }
+
+/** Keep the guide's UTF-8 byte count and the attachment identical. */
+export function serializeDataset(dataset: ReturnType<typeof makeDataset>) {
+  return JSON.stringify(dataset, null, 2) + "\n";
+}
