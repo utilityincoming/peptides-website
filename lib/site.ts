@@ -23,6 +23,12 @@ export function pageMetadata(page: { title: string; description: string; path: s
     openGraph: {
       type: "website",
       siteName: SITE_NAME,
+      images: [{
+        url: SITE_URL + "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: "Peptide website records on " + SITE_NAME,
+      }],
       url: canonical.href,
       title: page.title,
       description: page.description,
