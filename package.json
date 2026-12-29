@@ -18,6 +18,7 @@
     "archive:sources": "tsx scripts/archive-sources.ts",
     "rdap": "tsx scripts/rdap.ts",
     "privacy:check": "tsx scripts/check-commit-privacy.ts",
+    "review:visits": "tsx scripts/review-visits.ts",
     "review:workspace": "tsx scripts/review-workspace.ts",
     "review:drafts": "tsx scripts/review-drafts.ts",
     "review:queue": "tsx scripts/review-queue.ts",

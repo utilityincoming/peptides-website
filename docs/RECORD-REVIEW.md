@@ -9,6 +9,23 @@ The first milestone is 25 **human-checked published records**, not 25 domain nam
 5. Review for personal information, neutral wording and correct source references. A person alone changes `draft` to `false` after checking the record. Log any accepted corrections; do not silently rewrite history.
 6. Run the validation, tests, typecheck and build commands. Inspect the record and its references in development, then review the publication PR. Run the local production smoke test after building (`npm run smoke:publication`); CI does this automatically. The smoke test checks homepage record links, dossier routes, datasets, sitemap and selected privacy headers against the current published set, and verifies every draft route returns 404. CI also runs a second disposable build using a synthetic record on the reserved example.com domain to exercise the published route. The fixture is never committed or deployed. The checks do not contact listed sites or establish the truth of any record.
 
+## Human status visits
+
+Run `npm run review:visits` to create a temporary JSON worksheet outside the repository. Each draft awaiting its first status check has one row. Only the domain is prefilled. The command does not open websites.
+
+1. In a normal browser, visit the exact public page on the recorded domain. Remove unvisited rows from the worksheet. Keep the original blank worksheet if you plan to do several batches. Never enter personal information, private URLs or credentials.
+2. Enter the visit date in `checked_on` (YYYY-MM-DD), the exact starting URL in `page_url`, and the observed `status` from the [record fields](../README.md). For `redirected`, enter the destination domain in `redirects_to`. Otherwise leave it null. The worksheet accepts HTTP(S) pages without credentials or query parameters. Use the regular manual workflow for evidence outside that scope.
+3. Write a neutral, dated observation in `observation` for the history entry. Record the verified `archive_url` or explain the archive situation in `archive_note`. Only set `human_confirmed` to true when a person has checked the status. Leave inconclusive visits out. Do not substitute transport results, archived documents or earlier access dates.
+4. Save the completed rows as a UTF-8 JSON array. Replace the example path below with the local file path.
+
+```powershell
+npm run review:visits -- --preview "C:\path\to\visits.json"
+```
+
+The command validates the batch before writing temporary draft copies. Each copy appends the supplied source and history entry, cites the visit for status, check date and any redirect, and leaves `last_seen_online` untouched. Review that field separately. The tool cannot verify the visit or confirm that the evidence supports the observation.
+
+Compare each preview with the current draft and review every citation. Transfer only reviewed changes to the draft, preserving earlier evidence. Rerun the queue and follow the publication handoff below. Delete temporary files when finished. Keep worksheets and temporary copies out of version control.
+
 ## Source access dates and the publication queue
 
 Run the queue before a publication review or when checking the published register. The first output line from the script is an aggregate JSON summary. For that line alone, use the second command. The third sets a different reminder interval for one run.
