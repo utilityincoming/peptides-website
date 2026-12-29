@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { DISCLOSURE_LABELS, RESULT_LABELS, STATUS_LABELS } from "@/lib/labels";
 import type { SiteStatus } from "@/lib/schema";
 import { normalizeQuery } from "@/lib/search";
 import { selectRecords, SORT_LABELS, type RecordSummary, type SortOrder } from "@/lib/summary";
+import { INITIAL_FILTERS, useRecordSearch } from "./search-state";
 import { StatusLabel } from "./status-label";
 
 // Listed here, not imported from lib/schema, so the validation library stays out of the browser bundle.
@@ -16,17 +17,17 @@ const CONTROL = "h-12 min-w-0 w-full rounded-[3px] border border-rule-strong bg-
 
 export function RecordSearch({ records }: { records: RecordSummary[] }) {
   const search = useRef<HTMLInputElement>(null);
-  const [input, setInput] = useState("");
-  const [status, setStatus] = useState<SiteStatus | "all">("all");
-  const [sort, setSort] = useState<SortOrder>("domain");
+  const { filters, update } = useRecordSearch();
+  const { input, status, sort } = filters;
   const query = normalizeQuery(input);
-  const matches = selectRecords(records, { input, status, sort });
+  const domains = selectRecords(records, { input, status: "all", sort });
+  const matches = status === "all" ? domains : domains.filter((record) => record.status === status);
+  const changed = input !== "" || status !== "all" || sort !== "domain";
 
   function describeResults(): string {
-    const noun = matches.length === 1 ? "record" : "records";
-    const filters = `${query ? ` matching "${query}"` : ""}${status === "all" ? "" : ` with status ${STATUS_LABELS[status]}`}`;
-    if (matches.length > 0) return `${matches.length} ${noun}${filters}`;
-    return `No records${filters}.`;
+    const description = `${query ? ` matching "${query}"` : ""}${status === "all" ? "" : ` with status ${STATUS_LABELS[status]}`}`;
+    if (matches.length > 0) return `${matches.length} of ${records.length} ${records.length === 1 ? "record" : "records"}${description}`;
+    return `No records${description}.`;
   }
 
   if (!records.length) {
@@ -55,14 +56,18 @@ export function RecordSearch({ records }: { records: RecordSummary[] }) {
             id="domain-search"
             type="search"
             value={input}
-            onChange={(event) => setInput(event.target.value)}
+            onChange={(event) => update({ input: event.target.value })}
             autoComplete="off"
             autoCapitalize="none"
             spellCheck={false}
             inputMode="url"
-            placeholder="example.com"
+            aria-describedby="search-hint"
+            placeholder="Domain or URL"
             className={`${CONTROL} font-mono placeholder:text-muted`}
           />
+          <p id="search-hint" className="mt-1.5 text-sm text-muted">
+            Enter part of a domain or paste a URL. Search stays in this browser.
+          </p>
         </div>
         <div>
           <label htmlFor="status-filter" className="mb-1.5 block text-sm font-semibold">
@@ -71,12 +76,12 @@ export function RecordSearch({ records }: { records: RecordSummary[] }) {
           <select
             id="status-filter"
             value={status}
-            onChange={(event) => setStatus(event.target.value as SiteStatus | "all")}
+            onChange={(event) => update({ status: event.target.value as SiteStatus | "all" })}
             className={CONTROL}
           >
-            <option value="all">All</option>
+            <option value="all">All ({domains.length})</option>
             {STATUSES.map((value) => (
-              <option key={value} value={value}>{STATUS_LABELS[value]}</option>
+              <option key={value} value={value}>{STATUS_LABELS[value]} ({domains.filter((record) => record.status === value).length})</option>
             ))}
           </select>
         </div>
@@ -87,7 +92,7 @@ export function RecordSearch({ records }: { records: RecordSummary[] }) {
           <select
             id="sort-order"
             value={sort}
-            onChange={(event) => setSort(event.target.value as SortOrder)}
+            onChange={(event) => update({ sort: event.target.value as SortOrder })}
             className={CONTROL}
           >
             {(Object.keys(SORT_LABELS) as SortOrder[]).map((value) => (
@@ -96,14 +101,28 @@ export function RecordSearch({ records }: { records: RecordSummary[] }) {
           </select>
         </div>
       </form>
-      <p role="status" className="mt-5 wrap-anywhere text-sm font-semibold text-muted">{describeResults()}</p>
+      <div className="mt-2 flex min-h-11 flex-wrap items-center justify-between gap-x-4 text-sm">
+        <p role="status" aria-atomic="true" className="min-w-0 wrap-anywhere font-semibold text-muted">{describeResults()}</p>
+        <div className="flex flex-wrap items-center gap-x-5">
+          {changed && (
+            <button type="button" className="min-h-11 cursor-pointer font-semibold text-link underline"
+              onClick={() => { update(INITIAL_FILTERS); search.current?.focus(); }}>
+              Reset search and sort
+            </button>
+          )}
+          <a className="py-3" href="#dataset-heading">Dataset summary</a>
+        </div>
+      </div>
       {matches.length === 0 && (
         <div className="mt-2 border-l-2 border-link bg-sheet p-4">
-          <p>Try part of a domain or choose a different status. The register is incomplete.</p>
-          <button type="button" className="mt-2 cursor-pointer py-2 font-semibold text-link underline"
-            onClick={() => { setInput(""); setStatus("all"); search.current?.focus(); }}>
-            Clear search and status
-          </button>
+          {domains.length > 0 ? (
+            <button type="button" className="min-h-11 cursor-pointer font-semibold text-link underline"
+              onClick={() => { update({ status: "all" }); search.current?.focus(); }}>
+              Show all statuses for this search ({domains.length})
+            </button>
+          ) : (
+            <p>Try a shorter domain. The register is incomplete.</p>
+          )}
         </div>
       )}
       {matches.length > 0 && (
@@ -131,6 +150,12 @@ export function RecordSearch({ records }: { records: RecordSummary[] }) {
                       <Link href={`/site/${record.domain}`} className="font-mono font-semibold wrap-anywhere">
                         {record.domain}
                       </Link>
+                      <div className="flex flex-wrap gap-x-4 text-sm">
+                        {["Sources", "History"].map((label) => (
+                          <Link key={label} href={`/site/${record.domain}#${label.toLowerCase()}`}
+                            className="py-2" aria-label={`${label} for ${record.domain}`}>{label}</Link>
+                        ))}
+                      </div>
                       {record.affiliated && <span className="block text-sm">Affiliated with this project&apos;s operator</span>}
                       {record.draft && <span className="block text-sm">Draft, not published</span>}
                     </th>

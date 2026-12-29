@@ -20,7 +20,7 @@ export function SiteNav() {
           return (
             <li key={href}>
               <Link
-                href={href}
+                href={href === "/" ? "/#records" : href}
                 aria-current={pathname === href ? "page" : active ? "location" : undefined}
                 className={
                   "inline-block border-b-2 py-2.5 no-underline transition-colors hover:text-ink " +
