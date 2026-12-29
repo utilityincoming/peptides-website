@@ -103,6 +103,10 @@ The [dataset guide](https://peptides.website/dataset) is served at `/dataset`. T
 
 The JSON Schema (2020-12) describes the published structure using the existing record fields. Check that `count` equals the length of `records`. Resolve each ID from `fact_sources` or `source_ids` against the same record’s `sources`. Cross-field rules, editorial validation and human source review remain separate. The guide reports the uncompressed UTF-8 byte count including the trailing newline.
 
+## External citations
+
+Use `npm run check:citations -- --published` for an optional local check of recorded HTTPS sources and archive links. See [citation checks](docs/RECORD-REVIEW.md#citation-checks) for the single-domain command, scope and manual verification steps. This is separate from the production monitor. It never saves response bodies, changes records or submits archive captures.
+
 ## Production register checks
 
 The **Production register checks** workflow runs daily at 12:17 UTC and on manual dispatch from main. To run the same check from a checkout of the deployed revision, use `npm run check:production`.
