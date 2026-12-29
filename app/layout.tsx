@@ -5,7 +5,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { BrandMark } from "@/components/brand-mark";
 import { SearchProvider } from "@/components/search-state";
 import { SiteNav } from "@/components/site-nav";
-import { REPO_URL, SITE_NAME, SITE_URL } from "@/lib/site";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -50,8 +50,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               <Link href="/methodology#disclosure">Read the disclosure</Link>.{" "}
               <Link href="/methodology#privacy">Privacy</Link>.{" "}
               <Link href="/dataset">Dataset guide</Link>.{" "}
-              <a href="/dataset.json" download>Download published records (JSON)</a>.{" "}
-              <a href={REPO_URL}>Records and code on GitHub</a>.
+              <a href="/dataset.json" download>Download published records (JSON)</a>.
             </p>
           </div>
         </footer>
