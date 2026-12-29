@@ -41,22 +41,3 @@ jobs:
           cp tests/fixtures/fact-without-source/pass/example.com.json data/sites/example.com.json
           npm run build
           npm run smoke:publication
-      - name: One-time public registration event check
-        if: github.event_name == 'pull_request' && github.head_ref == 'codex/registry-review-25'
-        run: |
-          node --input-type=module <<'NODE'
-          for (const domain of ["benchgradepeptides.com","endurapeptides.com","heroresearchsupply.com","inquestpeptides.com","pepgenicsresearch.com","peptsci.com","phase1-peptides.com","prestigepeptides.us","regenexpeptides.com","researchnexa.com","tablerockelitepeptides.com","theproofpeptides.com","usapeptidedepot.com"]) {
-            try {
-              const endpoint = domain.endsWith('.com') ? 'https://rdap.verisign.com/com/v1/domain/' : 'https://rdap.org/domain/';
-              const res = await fetch(endpoint + domain, {signal: AbortSignal.timeout(10000), headers: {accept:'application/rdap+json','user-agent':'rdap-registration-date-lookup/1.0'}});
-              const url = new URL(res.url);
-              if (!res.ok || url.protocol !== 'https:' || url.search || url.username || url.password ||
-                  !url.pathname.toLowerCase().endsWith('/domain/' + domain) || url.hostname === 'rdap.org') throw Error();
-              const obj = await res.json();
-              const events = obj.events.filter(e => e.eventAction === 'registration');
-              if (obj.ldhName.toLowerCase() !== domain || events.length !== 1) throw Error();
-              console.log('RDAP', domain, new Date(events[0].eventDate).toISOString().slice(0,10), url.origin + url.pathname, new Date().toISOString().slice(0,10));
-            } catch { console.log('Unverified', domain); }
-            await new Promise(resolve => setTimeout(resolve, 1000));
-          }
-          NODE
