@@ -196,6 +196,7 @@ export default async function SitePage({ params }: Props) {
         {!record.draft && <p className="print-address">{SITE_URL}/site/{record.domain}</p>}
         <p className="record-actions mt-3 text-sm">
           <a href="#sources">{record.sources.length} {record.sources.length === 1 ? "source" : "sources"} recorded</a>
+          {" · "}<Link href="/methodology#reading">How to read this record</Link>
           {" · "}<Link href="/corrections">Request a correction</Link>
         </p>
       </header>

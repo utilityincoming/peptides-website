@@ -5,7 +5,9 @@ body:
   - type: markdown
     attributes:
       value: |
-        **This issue is public. Do not post personal information**, such as names, home addresses, phone numbers, email addresses, order details or health information.
+        **This issue and your account are public.** Omit personal or registrant details, credentials,
+        private correspondence, order details, health information and unredacted screenshots.
+        For a domain without a published record, use the [new record proposal](https://github.com/utilityincoming/peptides-website/issues/new?template=new-record.yml).
   - type: input
     id: domain
     attributes:
@@ -31,7 +33,6 @@ body:
         - similar_names
         - history
         - sources
-        - The site has no record yet
         - Not sure
     validations:
       required: true
@@ -42,12 +43,14 @@ body:
       description: What the record should say, in neutral words. Describe, do not conclude.
     validations:
       required: true
-  - type: input
+  - type: textarea
     id: source
     attributes:
-      label: Source URL
-      description: A public page that supports the change
-      placeholder: https://
+      label: Public pages and dates checked
+      description: |
+        Give the exact public URL, date checked (YYYY-MM-DD) and observation for each page.
+        Limit any absence to those pages on that date. For a public action, cite the issuing body.
+      placeholder: "YYYY-MM-DD · https://example.com/ · Observation"
     validations:
       required: true
   - type: checkboxes

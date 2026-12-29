@@ -35,6 +35,50 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
       - run: npm run smoke:publication
+      - name: Check editorial guides and issue forms
+        run: |
+          npm install --prefix "$RUNNER_TEMP/layout" --no-audit --no-fund --ignore-scripts playwright-core@1.55.0 yaml@2
+          npm run start -- -H 127.0.0.1 -p 3301 > "$RUNNER_TEMP/site.log" 2>&1 &
+          trap 'kill $!' EXIT
+          curl -fsS --retry 8 --retry-connrefused http://127.0.0.1:3301/ -o /dev/null
+          cd "$RUNNER_TEMP/layout"
+          node --input-type=module <<'NODE'
+          import { chromium } from 'playwright-core';
+          import assert from 'node:assert/strict';
+          import { parse } from 'yaml';
+          import { readFileSync } from 'node:fs';
+          for (const name of ['correction','new-record']) {
+            const form=parse(readFileSync(process.env.GITHUB_WORKSPACE+'/.github/ISSUE_TEMPLATE/'+name+'.yml','utf8'));
+            const fields=form.body.filter(x=>x.id);
+            assert.equal(new Set(fields.map(x=>x.id)).size,fields.length);
+            for (const id of name==='correction'?['domain','field','change','source']:['domain','pages','sources']) assert(fields.find(x=>x.id===id).validations.required);
+            assert(JSON.stringify(fields).includes('YYYY-MM-DD'));
+            console.log('Form verified',name);
+          }
+          const browser=await chromium.launch({channel:'chrome'});
+          try {
+            for(const width of [320,390,768,1024,1440]){
+              const page=await browser.newPage({baseURL:'http://127.0.0.1:3301',viewport:{width,height:800},javaScriptEnabled:false,colorScheme:width%3?'dark':'light'});
+              page.setDefaultTimeout(4000);
+              await page.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:3301/')?r.continue():r.abort());
+              for(const route of ['/methodology','/corrections']){
+                await page.goto(route);
+                for(const link of await page.locator('.guide-nav a').all()){
+                  const target=await link.getAttribute('href');
+                  await link.focus();
+                  await page.keyboard.press('Enter');
+                  await page.waitForSelector(target+':focus');
+                  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+                }
+                await page.emulateMedia({media:'print'});
+                assert(await page.locator('.guide-nav').isHidden());
+                await page.emulateMedia({media:'screen'});
+              }
+              console.log('Guides verified',width);
+              await page.close();
+            }
+          } finally {await browser.close()}
+          NODE
       # The reserved example.com fixture is temporary and never committed or deployed.
       - name: Smoke a published dossier using an isolated CI fixture
         run: |
