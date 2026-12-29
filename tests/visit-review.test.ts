@@ -1,4 +1,8 @@
-import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { pathToFileURL } from "node:url";
+import { execFileSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { expect, it } from "vitest";
 import { getRecords } from "../lib/records";
@@ -71,4 +75,31 @@ it("rejects duplicate visits, previously checked drafts and published records", 
   expect(() => previewVisits([draft()], [entry, entry], today)).toThrow();
   expect(() => previewVisits([{ ...draft(), last_checked: today }], [entry], today)).toThrow();
   expect(() => previewVisits([{ ...draft(), draft: false }], [entry], today)).toThrow();
+});
+
+it("runs both CLI steps on an isolated fixture without editing the original", () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "visit-test-"));
+  try {
+    const sites = path.join(dir, "data", "sites");
+    mkdirSync(sites, { recursive: true });
+    const file = path.join(sites, "example.com.json");
+    const before = JSON.stringify(draft());
+    writeFileSync(file, before);
+    const run = (...args: string[]) => execFileSync(process.execPath, [
+      "--import", pathToFileURL(createRequire(import.meta.url).resolve("tsx")).href, path.resolve("scripts/review-visits.ts"), ...args,
+    ], {
+      cwd: dir, encoding: "utf8", env: { ...process.env, TMPDIR: dir, TMP: dir, TEMP: dir },
+    }).trim().split("\n").at(-1)!;
+    const worksheet = run();
+    expect(path.dirname(path.dirname(worksheet))).toBe(dir);
+    expect(JSON.parse(readFileSync(worksheet, "utf8"))).toEqual(visitWorksheet([draft()]));
+    writeFileSync(worksheet, JSON.stringify([entry]));
+    const folder = run("--preview", worksheet);
+    expect(path.dirname(folder)).toBe(dir);
+    const preview = JSON.parse(readFileSync(path.join(folder, "example.com.json"), "utf8"));
+    expect(preview).toMatchObject({ draft: true, last_checked: entry.checked_on });
+    expect(readFileSync(file, "utf8")).toEqual(before);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
