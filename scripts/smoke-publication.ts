@@ -62,6 +62,26 @@ function structuredData(html: string, type: string) {
   return entity;
 }
 
+function checkHistory(html: string, record: SiteRecord) {
+  const entries = [...html.matchAll(/<li id="(entry-[^"]+)"[^>]*>(.*?)<\/li>/gs)];
+  assert.equal(entries.length, record.history.length, "History entry count");
+  const anchors = new Set<string>();
+  for (const [i, entry] of record.history.entries()) {
+    const [, id, body] = entries[i]!;
+    assert(id && body && !anchors.has(id), "History links must be distinct");
+    anchors.add(id);
+    assert(id.startsWith("entry-" + entry.date + "-"), "History order differs from record");
+    assert(body.includes(`href="#${id}"`) && body.includes(`>${entry.date}</time>`), "Missing dated entry link");
+    for (const source of entry.source_ids) {
+      const number = record.sources.findIndex((s) => s.id === source) + 1;
+      assert(body.includes(`id="cite-history-${i}-${number}"`), "Wrong history citation");
+    }
+  }
+  const latest = entries.at(-1)?.[1];
+  if (latest) assert(html.includes(`href="#${latest}">Latest history entry</a>`));
+  else assert(!html.includes("Latest history entry</a>"));
+}
+
 function checkCitations(html: string, record: SiteRecord) {
   const sourceCount = record.sources.length;
   for (const [i, source] of record.sources.entries()) {
@@ -207,6 +227,7 @@ async function main() {
         assert.equal(page.url, SITE_URL + "/site/" + record.domain);
         assert.equal(page["@id"], page.url + "#record");
         assert.equal(page.relatedLink, structured.url);
+        checkHistory(body, record);
         checkCitations(body, record);
       }
       if (!record.draft) assert(body.includes(record.domain), "Published record page is missing its domain");

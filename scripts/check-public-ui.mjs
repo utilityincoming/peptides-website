@@ -82,10 +82,31 @@ try {
         }
       }
       if (path.startsWith("/site/")) {
+        const summary = page.locator(".record-summary");
+        assert(await summary.isVisible());
+        const entries = page.locator(".record-timeline li");
+        assert.equal(await entries.count(), records[0].history.length);
+        if (records[0].history.length) {
+          await page.getByRole("link", { name: "Latest history entry" }).focus();
+          await page.keyboard.press("Enter");
+          await page.locator(".record-timeline li:last-child:focus").waitFor();
+          const cite = entries.last().locator(".citation").first();
+          const id = await cite.getAttribute("id");
+          await cite.focus();
+          await page.keyboard.press("Enter");
+          const back = page.locator(`.source-entry:focus a[href="#${id}"]`);
+          await back.focus();
+          await page.keyboard.press("Enter");
+          await page.locator("#" + id + ":focus").waitFor();
+        }
         const link = page.locator('.record-nav a[href="#sources"]');
         await link.focus();
         await page.keyboard.press("Enter");
         await page.locator("#sources:focus").waitFor();
+        await page.emulateMedia({ media: "print" });
+        assert(await summary.isVisible() && await page.locator(".record-actions").isHidden());
+        if (records[0].history.length) assert(await entries.last().locator("time").isVisible());
+        await page.emulateMedia({ media: "screen" });
       }
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), label + " overflow");
       if (width === 320 || width === 1440) await checkAccess(page, label);
