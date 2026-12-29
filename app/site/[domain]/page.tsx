@@ -49,7 +49,7 @@ const SECTIONS = [
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
     <section aria-labelledby={id} className="mt-8">
-      <h2 id={id} className="scroll-mt-4 border-b border-rule-strong pb-2 text-lg font-semibold tracking-tight">{title}</h2>
+      <h2 id={id} className="section-title scroll-mt-4 border-b border-rule-strong pb-3">{title}</h2>
       {children}
     </section>
   );
@@ -75,10 +75,31 @@ const SOURCE_KIND: Record<Source["kind"], string> = {
   other: "Other source",
 };
 
-function SourceEntry({ source, number, record }: { source: Source; number: number; record: SiteRecord }) {
+function citationLocations(record: SiteRecord) {
+  const location = (field: string, label: string, ids: string[]) => ({ field, label, ids });
+  const facts = record.fact_sources;
+  return [
+    location("status", "Status", facts.status),
+    ...(record.redirects_to ? [location("redirects_to", "Redirects to", facts.redirects_to)] : []),
+    location("last_checked", "Last checked", facts.last_checked),
+    location("last_seen_online", "Last seen online", facts.last_seen_online),
+    location("registered_on", "Domain registered on", facts.registered_on),
+    location("claimed_since", "Site says it dates from", facts.claimed_since),
+    ...DISCLOSURE_FIELDS.map((field) => location(field, DISCLOSURE_LABELS[field], record.disclosures[field].source_ids)),
+    ...record.public_actions.map((a, i) => location("action-" + i, "Public action " + (i + 1), a.source_ids)),
+    ...record.similar_names.map((entry, i) => location("similar-" + i, "Similar name " + (i + 1), entry.source_ids)),
+    ...record.history.map((entry, i) => location("history-" + i, "History entry " + (i + 1), entry.source_ids)),
+  ];
+}
+
+function SourceEntry({ source, number, record, locations }: {
+  source: Source; number: number; record: SiteRecord; locations: ReturnType<typeof citationLocations>;
+}) {
+  const uses = locations.filter(({ ids }) => ids.includes(source.id));
   return (
-    <li id={`source-${number}`} className="grid scroll-mt-4 grid-cols-[2.5rem_minmax(0,1fr)] border-b border-rule py-3">
-      <span className="font-mono text-[0.8125rem] leading-6">[{number}]</span>
+    <li id={`source-${number}`} tabIndex={-1}
+        className="source-entry grid scroll-mt-5 grid-cols-[2rem_minmax(0,1fr)] border-b border-rule px-3 py-5 sm:grid-cols-[3rem_minmax(0,1fr)]">
+      <span className="font-mono text-sm font-semibold leading-6 text-link">[{number}]</span>
       <div className="min-w-0 wrap-anywhere">
         <p className="mb-1 text-sm font-medium text-muted">{SOURCE_KIND[source.kind]}</p>
         {isListedHost(source.url, record) ? (
@@ -89,7 +110,7 @@ function SourceEntry({ source, number, record }: { source: Source; number: numbe
         <p className="text-sm text-muted">
           Accessed <time dateTime={source.accessed_on} className="font-mono">{source.accessed_on}</time>
         </p>
-        <div className="mt-2 border-l-2 border-rule-strong bg-sheet px-3 py-2 text-sm">
+        <div className="mt-3 border-l-2 border-rule-strong bg-sheet px-3 py-3 text-sm leading-relaxed">
           {source.archive_url && (
             isListedHost(source.archive_url, record) ? (
               <p>Archived copy: {source.archive_url}</p>
@@ -103,6 +124,14 @@ function SourceEntry({ source, number, record }: { source: Source; number: numbe
             <p><span className="font-medium">Archive note</span> · {source.archive_note}</p>
           )}
         </div>
+        {uses.length > 0 && (
+          <div className="source-return text-sm">
+            <span className="font-semibold text-muted">Cited in</span>
+            {uses.map(({ field, label }) => (
+              <a key={field} href={`#cite-${field}-${number}`}>{label}</a>
+            ))}
+          </div>
+        )}
       </div>
     </li>
   );
@@ -114,14 +143,19 @@ export default async function SitePage({ params }: Props) {
   if (!record) notFound();
 
   const order = record.sources.map((source) => source.id);
-  const refs = (ids: string[]) => <SourceRefs ids={ids} order={order} />;
+  const locations = citationLocations(record);
+  const refs = (field: string) => {
+    const citation = locations.find((entry) => entry.field === field);
+    if (!citation) throw new Error("Unknown citation field: " + field);
+    return <SourceRefs field={field} ids={citation.ids} order={order} />;
+  };
 
   return (
     <article className="min-w-0">
-      <header className="border-b border-rule pb-5">
+      <header className="border-b border-rule pb-6">
         <Link href="/" className="text-sm">All records</Link>
-        <h1 className="mt-3 font-mono text-2xl font-semibold tracking-tight wrap-anywhere sm:text-4xl">{record.domain}</h1>
-        <p className="mt-3 max-w-2xl text-muted">
+        <h1 className="mt-4 font-mono text-[clamp(1.375rem,4vw,2.75rem)] leading-tight font-semibold tracking-[-0.045em] wrap-anywhere">{record.domain}</h1>
+        <p className="mt-3 max-w-2xl text-muted sm:text-lg">
           A dated record of site status, domain history and disclosures. A listing is not an endorsement.
         </p>
         <p className="mt-3 text-sm">
@@ -143,9 +177,9 @@ export default async function SitePage({ params }: Props) {
       )}
 
       <div className="grid min-w-0 gap-x-12 lg:grid-cols-[minmax(0,1fr)_13rem]">
-        <nav aria-label="Record sections" className="mt-6 border-b border-rule pb-4 lg:order-2 lg:mt-8 lg:border-b-0 lg:border-l lg:pl-5">
+        <nav aria-label="Record sections" className="record-nav mt-6 border-b border-rule pb-4 lg:order-2 lg:mt-8 lg:border-b-0 lg:border-l lg:pl-5">
           <h2 className="mb-2 text-sm font-semibold">On this record</h2>
-          <ul className="flex flex-wrap gap-x-4 gap-y-2 text-sm lg:block lg:space-y-2">
+          <ul className="flex flex-wrap gap-x-5 gap-y-0 text-sm lg:block">
             {SECTIONS.map(([id, label]) => <li key={id}><a href={`#${id}`}>{label}</a></li>)}
           </ul>
         </nav>
@@ -155,21 +189,21 @@ export default async function SitePage({ params }: Props) {
             <dl>
               <Row label="Status">
                 <StatusLabel status={record.status} />
-                {refs(record.fact_sources.status)}
+                {refs("status")}
               </Row>
               {record.redirects_to && (
                 <Row label="Redirects to">
                   <span className="font-mono">{record.redirects_to}</span>
-                  {refs(record.fact_sources.redirects_to)}
+                  {refs("redirects_to")}
                 </Row>
               )}
               <Row label="Last checked">
                 {record.last_checked ? <time dateTime={record.last_checked} className="font-mono">{record.last_checked}</time> : "Not yet checked"}
-                {refs(record.fact_sources.last_checked)}
+                {refs("last_checked")}
               </Row>
               <Row label="Last seen online">
                 {record.last_seen_online ? <time dateTime={record.last_seen_online} className="font-mono">{record.last_seen_online}</time> : "Not recorded"}
-                {refs(record.fact_sources.last_seen_online)}
+                {refs("last_seen_online")}
               </Row>
             </dl>
           </Section>
@@ -180,14 +214,14 @@ export default async function SitePage({ params }: Props) {
                 <dt className="text-muted">Domain registered on (registry)</dt>
                 <dd className="mt-2 font-mono text-base wrap-anywhere sm:text-lg">
                   {record.registered_on ?? "Not recorded"}
-                  {refs(record.fact_sources.registered_on)}
+                  {refs("registered_on")}
                 </dd>
               </div>
               <div className="min-w-0 px-3 py-4">
                 <dt className="text-muted">Site says it dates from (claim)</dt>
                 <dd className="mt-2 font-mono text-base wrap-anywhere sm:text-lg">
                   {record.claimed_since ?? "Not recorded"}
-                  {refs(record.fact_sources.claimed_since)}
+                  {refs("claimed_since")}
                 </dd>
               </div>
             </dl>
@@ -202,7 +236,7 @@ export default async function SitePage({ params }: Props) {
               {DISCLOSURE_FIELDS.map((field) => (
                 <Row key={field} label={DISCLOSURE_LABELS[field]}>
                   {describeDisclosure(record.disclosures[field])}
-                  {refs(record.disclosures[field].source_ids)}
+                  {refs(field)}
                 </Row>
               ))}
             </dl>
@@ -217,7 +251,7 @@ export default async function SitePage({ params }: Props) {
                   <li key={i} className="border-b border-rule py-3">
                     <p>
                       {action.title}
-                      {refs(action.source_ids)}
+                      {refs("action-" + i)}
                     </p>
                     <p className="text-sm text-muted">
                       <time dateTime={action.date} className="font-mono">{action.date}</time>. {action.type}, {action.issuer}
@@ -237,10 +271,10 @@ export default async function SitePage({ params }: Props) {
                   Listed because the names could be confused. This does not imply common ownership, copying or intent.
                 </p>
                 <ul className="border-t border-rule">
-                  {record.similar_names.map((entry) => (
+                  {record.similar_names.map((entry, i) => (
                     <li key={entry.domain} className="border-b border-rule py-3 wrap-anywhere">
                       <span className="font-mono">{entry.domain}</span>: {entry.note}
-                      {refs(entry.source_ids)}
+                      {refs("similar-" + i)}
                     </li>
                   ))}
                 </ul>
@@ -258,7 +292,7 @@ export default async function SitePage({ params }: Props) {
                     <time dateTime={entry.date} className="font-mono text-sm text-muted">{entry.date}</time>
                     <span className="wrap-anywhere">
                       {entry.change}
-                      {refs(entry.source_ids)}
+                      {refs("history-" + i)}
                     </span>
                   </li>
                 ))}
@@ -275,7 +309,7 @@ export default async function SitePage({ params }: Props) {
             ) : (
               <ol>
                 {record.sources.map((source, i) => (
-                  <SourceEntry key={source.id} source={source} number={i + 1} record={record} />
+                  <SourceEntry key={source.id} source={source} number={i + 1} record={record} locations={locations} />
                 ))}
               </ol>
             )}

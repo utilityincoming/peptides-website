@@ -23,15 +23,15 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         >
           Skip to content
         </a>
-        <header className="border-b border-rule bg-sheet">
-          <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-8 gap-y-2 px-5 py-3">
+        <header className="border-t-[3px] border-t-link border-b border-b-rule bg-sheet">
+          <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-8 gap-y-1 px-4 pt-3 pb-1 sm:px-6 sm:py-4">
             <div className="flex min-w-0 items-center gap-4">
               <Link
                 href="/"
                 className="flex shrink-0 items-center gap-2 text-ink no-underline hover:text-ink"
               >
-                <BrandMark className="h-7 w-7" />
-                <span className="text-lg font-bold tracking-tight sm:text-xl">{SITE_NAME}</span>
+                <BrandMark className="h-8 w-8 text-link" />
+                <span className="text-xl font-bold tracking-[-0.045em] sm:text-2xl">{SITE_NAME}</span>
               </Link>
               <span aria-hidden="true" className="hidden h-7 w-px bg-rule-strong sm:block" />
               <span className="hidden text-[0.65rem] font-semibold tracking-[0.16em] text-muted sm:block">
@@ -41,11 +41,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <SiteNav />
           </div>
         </header>
-        <main id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-5 pb-12 pt-10 outline-none sm:pt-14">
+        <main id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl min-w-0 flex-1 px-4 pb-14 pt-7 outline-none sm:px-6 sm:pt-12">
           {children}
         </main>
-        <footer className="border-t border-rule text-sm text-muted">
-          <div className="mx-auto max-w-6xl space-y-1 px-5 py-5">
+        <footer className="border-t border-rule bg-sheet text-sm leading-relaxed text-muted">
+          <div className="mx-auto grid max-w-6xl gap-3 px-4 py-7 sm:px-6 lg:grid-cols-2 lg:gap-12">
             <p>
               A listing is not an endorsement, and a missing record is not a clean bill of health.
               For information only; nothing here is legal, medical or purchasing advice.

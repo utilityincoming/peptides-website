@@ -3,18 +3,18 @@
 /* Civic, neutral brand tokens. A status never implies a safety verdict. */
 :root {
   color-scheme: light dark;
-  --page: #fafafa;
+  --page: #f8f9f7;
   --sheet: #ffffff;
-  --ink: #0b0d10;
+  --ink: #142333;
   --muted: #536070;
   --rule: #dde1e6;
   --rule-strong: #a3adb8;
-  --link: #205cb3;
+  --link: #164fa5;
   --status-live: #1d5c94;
   --status-offline: #596573;
   --status-redirected: #665884;
   --status-parked: #7a6242;
-  --status-unknown: #687482;
+  --status-unknown: #556374;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -55,7 +55,7 @@
   body {
     background: var(--page);
     color: var(--ink);
-    font-size: 0.9375rem;
+    font-size: 1rem;
     line-height: 1.55;
     font-variant-numeric: tabular-nums;
     -webkit-font-smoothing: antialiased;
@@ -97,7 +97,9 @@
 
 @layer components {
   .prose {
-    max-width: 42rem;
+    max-width: 68ch;
+    line-height: 1.72;
+    overflow-wrap: anywhere;
   }
 
   .prose > * + * {
@@ -105,9 +107,9 @@
   }
 
   .prose > h2 {
-    margin-top: 1.75rem;
+    margin-top: 2.25rem;
     border-top: 1px solid var(--rule-strong);
-    padding-top: 0.5rem;
+    padding-top: 1rem;
   }
 
   .prose ul {
@@ -123,4 +125,82 @@
   .prose li + li {
     margin-top: 0.375rem;
   }
+}
+
+/* Shared register typography. Use installed typefaces, including in offline previews. */
+.page-title, .prose > h1, .section-title, .prose > h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+.page-title, .prose > h1 { font-size: clamp(2.35rem, 5.1vw, 3.75rem) }
+.section-title, .prose > h2 { font-size: clamp(1.5rem, 2.6vw, 1.95rem) }
+.prose > h1 + p { font-size: 1.125rem; margin-block: 1.25rem }
+.prose li::marker { color: var(--muted); font-variant-numeric: tabular-nums }
+.prose :target, .section-title:target { scroll-margin-block: 1.5rem; border-color: var(--link) }
+.register-intro { display: grid; align-items: center; gap: 1.5rem }
+.milestone { border-top: 1px solid var(--rule); padding-top: 1rem }
+.milestone progress { display: block; height: 5px; background: var(--rule); border: 0; appearance: none }
+.milestone progress::-webkit-progress-bar { background: var(--rule) }
+.milestone progress::-webkit-progress-value { background: var(--link) }
+.milestone progress::-moz-progress-bar { background: var(--link) }
+@media (min-width: 64rem) {
+  .register-intro { grid-template-columns: minmax(0, 1fr) 21rem; gap: 2rem }
+  .milestone { border: 0; border-left: 1px solid var(--rule-strong); padding: 0 0 0 1.75rem }
+}
+.dataset dd { font-family: var(--font-mono, ui-monospace, monospace); text-align: end }
+.dataset dl { font-size: .9375rem }
+.register-table { width: 100%; text-align: left; font-size: .9375rem; border-block: 1px solid var(--rule-strong) }
+.register-table thead { background: color-mix(in srgb, var(--link) 5%, var(--page)) }
+.register-table tbody { background: var(--sheet) }
+.register-table th, .register-table td { padding: .85rem .625rem; vertical-align: top }
+.register-table thead th { vertical-align: bottom; color: var(--ink); font-size: .8125rem }
+.register-table td[colspan] { border-top: 1px solid var(--rule); padding-block: 1rem }
+.register-table tbody:focus-within { background: color-mix(in srgb, var(--link) 4%, var(--sheet)) }
+.mobile-label { display: none }
+@media (min-width: 68rem) {
+  .register-table { table-layout: fixed }
+  .register-table th:first-child { width: 22% }
+  .register-table th:nth-child(2) { width: 10% }
+  .register-table th:nth-child(3), .register-table th:nth-child(4) { width: 11% }
+}
+@media (width < 68rem) {
+  /* Keep one semantic table with the header row available to screen readers. */
+  .register-table, .register-table tbody { display: block; border: 0 }
+  .register-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+  .register-table tbody { margin-bottom: 1rem; border: 1px solid var(--rule); border-top: 2px solid var(--ink) }
+  .register-table tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .register-table th, .register-table td { padding: .8rem; overflow-wrap: anywhere; white-space: normal }
+  .register-table tbody th, .register-table td:nth-child(2), .register-table td[colspan] { grid-column: 1 / -1 }
+  .register-table tbody th { font-size: 1.0625rem; padding-bottom: .25rem }
+  .register-table td:nth-child(2) { display: flex; align-items: center; gap: .65rem; padding-top: .25rem }
+  .register-table td:nth-child(n+3) { border-top: 1px solid var(--rule) }
+  .mobile-label { display: block; color: var(--muted); font-size: .8125rem; font-weight: 600 }
+  .register-table time { white-space: normal }
+}
+@media (40rem <= width < 68rem) {
+  .register-table tbody tr { grid-template-columns: repeat(4, minmax(0, 1fr)) }
+  .register-table td:nth-child(3), .register-table td:nth-child(4) { grid-column: span 2 }
+}
+.record-nav a, .source-return a { display: inline-block; padding-block: .35rem }
+.record-nav a { text-decoration-color: var(--rule-strong) }
+.record-nav a:hover { text-decoration-color: currentColor }
+.citation {
+  display: inline-flex;
+  justify-content: center;
+  min-width: 2rem;
+  padding: .25rem;
+  margin-inline-start: .2rem;
+  font-size: .875rem;
+  line-height: 1.4;
+  scroll-margin-block: 30vh;
+}
+.citation:target, .citation:hover { background: color-mix(in srgb, var(--link) 12%, var(--sheet)) }
+.citation:target, .source-entry:target { box-shadow: inset 3px 0 var(--link) }
+.source-entry:target { background: color-mix(in srgb, var(--link) 7%, var(--sheet)) }
+.source-return { display: flex; flex-wrap: wrap; gap: 0 1rem; align-items: baseline; margin-top: .6rem }
+@media (min-width: 64rem) and (min-height: 32rem) {
+  .record-nav { position: sticky; top: 2rem; align-self: start }
 }

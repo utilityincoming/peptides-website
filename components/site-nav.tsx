@@ -13,8 +13,8 @@ export function SiteNav() {
   const pathname = usePathname();
 
   return (
-    <nav aria-label="Main navigation">
-      <ul className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm sm:gap-x-7">
+    <nav className="max-sm:w-full" aria-label="Main navigation">
+      <ul className="flex flex-wrap items-center gap-x-2 gap-y-1 max-sm:justify-between text-sm sm:gap-x-7">
         {LINKS.map(({ href, label }) => {
           const active = href === "/" ? pathname === "/" || pathname.startsWith("/site/") : pathname === href || pathname.startsWith(`${href}/`);
           return (
@@ -23,7 +23,7 @@ export function SiteNav() {
                 href={href}
                 aria-current={pathname === href ? "page" : active ? "location" : undefined}
                 className={
-                  "inline-block border-b-2 py-2 no-underline transition-colors hover:text-ink " +
+                  "inline-block border-b-2 py-2.5 no-underline transition-colors hover:text-ink " +
                   (active
                     ? "border-link font-semibold text-ink"
                     : "border-transparent text-muted")
