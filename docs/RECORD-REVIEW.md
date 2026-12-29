@@ -52,6 +52,12 @@ This optional command sends the public source URL (without its fragment) and acc
 
 Only paste a snapshot URL after manual review. Keep the original source URL, access date and dated scope. Leave a note if no suitable copy is verified. For registry URLs, review metadata only and never save or display registrant or contact information.
 
+## Regulatory follow-up
+
+Start with the [dated FDA follow-up review](FDA-FOLLOW-UP.md). For each warning letter, compare the issue date, recipient, MARCS-CMS number and named domain to the original document. Check the response and closeout columns separately. Keep the posting date distinct from the issue date.
+
+Keep blank index checks in the dated review log. If a later public document supports a change, cite its direct URL and access date, preserve the original action and add a dated history entry in chronological order. For a new public action, identify its issuer and cite the official document. Route the draft through the same human review as any other change.
+
 ## Publication handoff
 
 For each record, a human checks the full evidence and confirms the operator's affiliation (a null field by itself does not prove no relationship). Do not enter reviewer identities, private contact data or confidential notes in the public repository. Unknown or unchecked facts may remain unknown; do not fill them to satisfy a checklist. If a source cannot be checked, leave the fact unchecked or the record in draft, as appropriate. Only the human reviewer changes `draft` to `false` in a publication PR. Keep `SITE_PUBLIC` unchanged until the operator explicitly authorizes indexing. After deployment, repeat the smoke checks against the deployed site using only public pages; no production deployment happens in the local smoke test.
