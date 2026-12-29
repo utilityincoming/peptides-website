@@ -76,6 +76,21 @@ Source numbers jump to the matching evidence. Verify the capture timestamp and t
 
 The local renderer uses [review-evidence.json](review-evidence.json), a transcription of the [archive lookup](ARCHIVE-REVIEW.md) and [FDA review](FDA-FOLLOW-UP.md). When repeating a review, update the dated report and its corresponding snapshot entries together. Keep source IDs, full original URLs and access dates aligned. A changed source or action can hide a historical match until the new evidence is checked. The snapshot never populates record fields.
 
+## Citation checks
+
+Run the following only when you intend to contact the public hosts of the recorded citations. Use the first command for published records or the second for one existing domain, including a draft.
+
+```powershell
+npm run check:citations -- --published
+npm run check:citations -- peptidesciences.com
+```
+
+The command checks original URLs and recorded archive URLs sequentially using HTTPS HEAD. It makes no Wayback searches and never opens an unverified replay candidate. It omits fragments, skips registry entries, credentials, query strings, nonstandard ports and non-HTTPS URLs, and stops on HTTP 429. It uses the observation tool’s public IPv4 and TLS checks. The destination sees the requesting network address.
+
+Match each local output row to the domain, source ID, access date and target. The observation time is UTC. A response code alone cannot confirm what a page says. Some servers handle HEAD differently from a browser visit. Check redirects, errors and content manually. Preserve original source dates and scoped observations. Never replace a citation or advance a check date solely from this output. Keep the local report private.
+
+The draft workspace compares the UTC capture day with the recorded access date. Even a same-day match requires a person to compare content. See the [archive follow-up](ARCHIVE-FOLLOW-UP.md) for the separate retry of unresolved metadata lookups.
+
 ## Archive availability
 
 See the [dated archive review](ARCHIVE-REVIEW.md). To repeat the lookup for one domain or every validated record, including drafts, run one command locally.

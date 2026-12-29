@@ -8,6 +8,15 @@ function object(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+/** Validate both fresh responses and saved metadata before constructing a replay. */
+export function captureDate(timestamp: string): string | null {
+  if (!/^\d{14}$/.test(timestamp)) return null;
+  const iso = timestamp.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)$/, "$1-$2-$3T$4:$5:$6.000Z");
+  const ms = Date.parse(iso);
+  if (!Number.isFinite(ms) || ms > Date.now() || new Date(ms).toISOString() !== iso) return null;
+  return iso.slice(0, 10);
+}
+
 /** Only exact, timestamped matches go to the manual queue. Never fetch the replay. */
 export async function checkArchive(source: Source, fetcher: typeof fetch = fetch): Promise<Result> {
   const original = new URL(source.url);
@@ -30,10 +39,7 @@ export async function checkArchive(source: Source, fetcher: typeof fetch = fetch
     if (!object(hit) || hit.available !== true || hit.status !== "200" ||
         typeof hit.timestamp !== "string" || typeof hit.url !== "string") return { state: "unverified" };
     const { timestamp } = hit;
-    const iso = timestamp.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)$/, "$1-$2-$3T$4:$5:$6.000Z");
-    if (!/^\d{14}$/.test(timestamp) || new Date(iso).toISOString() !== iso || Date.parse(iso) > Date.now()) {
-      return { state: "unverified" };
-    }
+    if (!captureDate(timestamp)) return { state: "unverified" };
     const replay = "https://web.archive.org/web/" + timestamp + "/" + original.href;
     if (hit.url.replace(/^http:/, "https:") !== replay) return { state: "unverified" };
     return { state: "candidate", timestamp, replay };

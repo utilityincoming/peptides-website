@@ -158,6 +158,7 @@ function Draft({ entry, all, single }: { entry: Entry; all: readonly SiteRecord[
               {candidates.filter((hit) => hit.index === i).map((hit) => (
                 <div className="evidence" key={hit.index}>
                   <h3>Unverified candidate · Lookup {hit.checked} UTC</h3>
+                  <p>Capture date {hit.timing} the recorded access date ({s.accessed_on}). Compare the cited page and observation before use.</p>
                   {hit.replay ? external(hit.replay, "Review capture · " + hit.stamp) :
                     <p>{hit.stamp} · Registry metadata only</p>}
                 </div>
