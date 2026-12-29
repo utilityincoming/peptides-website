@@ -284,3 +284,31 @@
   body > footer { padding-top: 6pt; break-inside: avoid }
   body > footer p { font-size: 8pt; line-height: 1.4 }
 }
+
+/* Editorial guides share the record typography and native section links. */
+.guide-body { display: grid; gap: 1.5rem; margin-top: 2rem; grid-template-columns: minmax(0, 1fr) }
+.guide-nav { display: flex; flex-wrap: wrap; gap: 0 1.25rem; align-self: start }
+.guide-nav p { width: 100%; margin-bottom: .5rem }
+.guide-nav a { display: flex; align-items: center; min-height: 2.75rem; font-size: .9375rem }
+.guide .prose > h2 { margin-top: 0 }
+.guide section + section { margin-top: 2.25rem }
+.guide dl > div { display: grid; gap: .25rem 1rem; padding-block: .8rem; border-bottom: 1px solid var(--rule) }
+.guide dt { font-weight: 600 }
+.guide .notice { border-left: 3px solid var(--link); padding: 1rem; background: var(--sheet) }
+.guide .issue-link { display: inline-block; padding-block: .7rem; font-weight: 600 }
+@media (min-width: 40rem) {
+  .guide dl > div { grid-template-columns: 9rem minmax(0, 1fr) }
+}
+@media (min-width: 64rem) {
+  .guide-body { grid-template-columns: 15rem minmax(0, 1fr); gap: 4rem }
+  .guide-nav { display: grid; padding-top: 1rem; border-top: 1px solid var(--rule-strong) }
+}
+@media (min-width: 64rem) and (min-height: 36rem) {
+  .guide-nav { position: sticky; top: 2rem }
+}
+@media print {
+  .guide-nav { display: none }
+  .guide-body { display: block }
+  .guide h2 { break-after: avoid }
+  .guide dl > div, .guide .notice { break-inside: avoid }
+}

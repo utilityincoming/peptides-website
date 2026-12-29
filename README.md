@@ -51,15 +51,23 @@ Records are stored as one JSON file per domain in `data/sites/`.
 ## Editorial rules
 
 1. **Every claim has a source.** If it cannot be linked and dated, it is not published.
-2. **Describe, do not conclude.** Write "no address found on the site as of 2026-12-27", not "hiding their address".
+2. **Describe, do not conclude.** Name the pages checked, the date and what appeared there.
 3. **Absence is dated.** "Not found" means not found on that day, on the pages checked.
 4. **One template for every site.** Affiliated sites get the same fields and the same treatment.
 5. **History is kept.** Corrections are added to the log, and old entries are not silently rewritten. Personal information and unlawful content are the exceptions and may be removed.
 6. **Similar does not mean related.** `similar_names` never implies common ownership, copying or intent.
 
+### Reading a record
+
+Status describes reachability at the time of the check. A person confirms the status on the last checked date. Last seen online records the most recent confirmed online date, when known.
+
+“Found” records what the site named on the date shown. “Not found” applies only to the pages checked on the recorded date. “Not checked” means no check is recorded for the field.
+
+Numbered citations lead to the source URL and access date. The links under “Cited in” return to the observation. Source access dates are separate from archive capture dates and the dates of public actions. Archive notes describe the circumstances of the check. Other captures may exist.
+
 ### Reading domain dates
 
-A registration date is a clue, not proof. A business can buy an older domain, move to a newer one, or register a name that someone else let expire. Records show the date and the site's own claim side by side and leave it there.
+The registry supplies the domain creation date. The site may give a founding year or date. Records show both side by side. Neither date establishes how long the current operator has used the domain.
 
 ## New record proposals
 
@@ -67,7 +75,7 @@ A registration date is a clue, not proof. A business can buy an older domain, mo
 
 ## Corrections
 
-Anyone, including the operator of a listed site, can request a correction by opening an issue with the domain, the field and a source. Accepted changes are logged on the record. GitHub issues are public and show the submitting account. They are not a confidential tip channel. Please do not post personal information, private correspondence, credentials or unredacted screenshots in an issue.
+Anyone, including the operator of a listed site, can request a correction by opening a [public correction issue](https://github.com/utilityincoming/peptides-website/issues/new?template=correction.yml) with the domain, field, proposed change and exact public URLs. Include the date each page was checked (YYYY-MM-DD) and limit any absence to those pages on that date. For a public action, cite the issuing body. Accepted changes are logged on the record. GitHub issues are public and show the submitting account. They are not a confidential tip channel. Please do not post personal information, private correspondence, credentials or unredacted screenshots in an issue.
 
 ## Disclosure
 

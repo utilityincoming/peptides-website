@@ -7,7 +7,7 @@ import { getRecords } from "../lib/records";
 import { isListedHost } from "../lib/links";
 import type { SiteRecord } from "../lib/schema";
 import { makeDataset } from "../lib/dataset";
-import { SITE_URL } from "../lib/site";
+import { REPO_URL, SITE_URL } from "../lib/site";
 
 async function freePort(): Promise<number> {
   const listener = createServer();
@@ -151,6 +151,8 @@ async function main() {
           assert(body.includes(`id="${section}"`));
         }
         assert(body.includes('href="/#records"'));
+        assert(body.includes('href="/methodology#reading"'));
+        assert(body.includes('href="/corrections"'));
         checkMetadata(body);
         checkCitations(body, record);
       }
@@ -160,7 +162,24 @@ async function main() {
       const res = await request(route);
       assert.equal(res.status, 200, `${route} must exist`);
       const body = await res.text();
-      if (route !== "/robots.txt") checkMetadata(body);
+      if (route !== "/robots.txt") {
+        checkMetadata(body);
+        const sections = route === "/methodology"
+          ? ["reading", "sources", "rules", "domain-dates", "scope", "corrections", "disclosure", "privacy"]
+          : ["prepare", "correction", "proposal", "review"];
+        for (const id of sections) {
+          assert(body.includes(`href="#${id}"`), `Missing ${route} shortcut for ${id}`);
+          assert.equal(body.split(`id="${id}"`).length, 2, `Expected one ${route} target for ${id}`);
+        }
+        assert(body.includes('href="/#records"'));
+        if (route === "/corrections") {
+          const notice = body.indexOf("GitHub issues are public");
+          for (const template of ["correction.yml", "new-record.yml"]) {
+            const link = body.indexOf(`href="${REPO_URL}/issues/new?template=${template}"`);
+            assert(notice >= 0 && link > notice, "Expected privacy notice before " + template);
+          }
+        }
+      }
       if (route === "/robots.txt" && process.env.SITE_PUBLIC !== "true") assert(/Disallow:\s*\//i.test(body), "Default robots policy must disallow crawling");
     }
     console.log(`Publication smoke passed: ${published.length} published, ${drafts.length} draft routes excluded; homepage, sitemap, dataset and privacy headers checked.`);
