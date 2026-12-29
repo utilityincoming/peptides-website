@@ -22,6 +22,19 @@ Match each bracketed source ID to the URL and access date under Sources and arch
 
 The commands read validated local files and print to the terminal. They do not fetch pages, write records or authorize publication.
 
+## Local review workspace
+
+Run one of these commands for every draft or for a single draft.
+
+```powershell
+npm run review:workspace
+npm run review:workspace -- aminoclub.com
+```
+
+Open the printed file URL in a browser. Expand a domain and follow the numbered references to compare the fields with the source list. Publication validation issues are separate from unchecked items that may remain unknown. Copy listed-site URLs manually. External links and Wayback searches contact their destinations only when you open them. Verify capture dates and contents yourself.
+
+The HTML is a snapshot in a new system temporary folder. Regenerate it after record edits. Checkboxes are scratch space for the current review. They never update records or grant approval. Keep the file local, delete it after use and do not attach it to issues or CI artifacts.
+
 ## Publication handoff
 
 For each record, a human checks the full evidence and confirms the operator's affiliation (a null field by itself does not prove no relationship). Do not enter reviewer identities, private contact data or confidential notes in the public repository. Unknown or unchecked facts may remain unknown; do not fill them to satisfy a checklist. If a source cannot be checked, leave the fact unchecked or the record in draft, as appropriate. Only the human reviewer changes `draft` to `false` in a publication PR. Keep `SITE_PUBLIC` unchanged until the operator explicitly authorizes indexing. After deployment, repeat the smoke checks against the deployed site using only public pages; no production deployment happens in the local smoke test.
