@@ -1,0 +1,30 @@
+name: New record proposal
+description: Suggest a domain with dated public sources.
+title: "New record proposal: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue and your GitHub account are public. Submit sources only, without completed JSON,
+        personal or registrant details, credentials, private correspondence or affiliate links.
+  - type: input
+    id: domain
+    attributes:
+      label: Domain
+      placeholder: example.com
+    validations:
+      required: true
+  - type: textarea
+    id: pages
+    attributes:
+      label: Which pages did you check and when?
+      description: Give each page name, date (YYYY-MM-DD) and observation. Limit any absence to those pages on that date.
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Public source URLs
+      description: Give a direct public URL for each page above, one per line, with its page name.
+    validations:
+      required: true

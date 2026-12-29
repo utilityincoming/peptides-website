@@ -14,6 +14,13 @@ export function pageMetadata(page: { title: string; description: string; path: s
   return {
     title: page.title,
     description: page.description,
+    openGraph: {
+      type: "website",
+      siteName: SITE_NAME,
+      url: new URL(page.path, SITE_URL).href,
+      title: page.title,
+      description: page.description,
+    },
     alternates: { canonical: page.path },
     robots: { index: allowed, follow: allowed },
   };

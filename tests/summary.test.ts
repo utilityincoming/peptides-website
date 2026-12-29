@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import type { SiteRecord } from "../lib/schema";
+import { datasetStats } from "../lib/stats";
 import { selectRecords, summarize } from "../lib/summary";
 
 const record = JSON.parse(
@@ -14,6 +15,7 @@ it("summarizes the newest history entry and each disclosure", () => {
   expect(summarize(record)).toMatchObject({
     latest_change: { date: "2025-01-01" },
     disclosures: { legal_entity: "found", address: "not_found", testing_lab: "not_checked" },
+    checked_on: { address: "2026-01-10", testing_lab: null },
     affiliated: false,
   });
 });
@@ -38,4 +40,26 @@ describe("selectRecords", () => {
     expect(domains({ status: "offline", input: "a.example" })).toEqual([]);
     expect(domains({ input: "https://www.b.example/shop" })).toEqual(["b"]);
   });
+});
+
+it("counts published records only and keeps unchecked fields in the denominator", () => {
+  const stats = datasetStats([
+    record,
+    { ...record, domain: "example.net", status: "offline",
+      disclosures: { ...record.disclosures, legal_entity: record.disclosures.testing_lab } },
+    { ...record, domain: "example.org", draft: true },
+  ]);
+  expect(stats.count).toBe(2);
+  expect(stats.statuses).toMatchObject([
+    { status: "live", total: 1 }, { status: "offline", total: 1 },
+    { status: "redirected", total: 0 }, { status: "parked", total: 0 }, { status: "unknown", total: 0 },
+  ]);
+  expect(stats.disclosures).toContainEqual({ field: "legal_entity", found: 1, percent: 50 });
+  expect(stats.disclosures).toContainEqual({ field: "address", found: 0, percent: 0 });
+});
+
+it("omits percentages when only drafts exist", () => {
+  const stats = datasetStats([{ ...record, draft: true }]);
+  expect(stats.count).toBe(0);
+  expect(stats.disclosures.every((item) => item.percent === null)).toBe(true);
 });

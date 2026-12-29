@@ -61,6 +61,10 @@ Records are stored as one JSON file per domain in `data/sites/`.
 
 A registration date is a clue, not proof. A business can buy an older domain, move to a newer one, or register a name that someone else let expire. Records show the date and the site's own claim side by side and leave it there.
 
+## New record proposals
+
+[Propose a domain with dated public sources](docs/CONTRIBUTING.md). Do not submit completed JSON. Maintainers can run `npm run archive:sources -- example.com` to list Wayback searches for manual review.
+
 ## Corrections
 
 Anyone, including the operator of a listed site, can request a correction by opening an issue with the domain, the field and a source. Accepted changes are logged on the record. GitHub issues are public and show the submitting account. They are not a confidential tip channel. Please do not post personal information, private correspondence, credentials or unredacted screenshots in an issue.

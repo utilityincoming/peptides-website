@@ -71,3 +71,12 @@ it.each([
 ])("normalizeQuery(%j) is %j", (input, expected) => {
   expect(normalizeQuery(input)).toBe(expected);
 });
+
+it("uses the canonical page for Open Graph without enabling draft indexing", () => {
+  const page = { title: "Record", description: "Dated sources", path: "/site/example.com", draft: true };
+  const metadata = pageMetadata(page);
+  expect(metadata.openGraph).toMatchObject({
+    title: page.title, description: page.description, url: "https://peptides.website/site/example.com",
+  });
+  expect(metadata.robots).toEqual({ index: false, follow: false });
+});

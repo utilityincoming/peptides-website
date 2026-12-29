@@ -87,17 +87,22 @@ function SourceEntry({ source, number, record }: { source: Source; number: numbe
           <a href={source.url} rel="nofollow noopener noreferrer">{source.url}</a>
         )}
         <p className="text-sm text-muted">
-          Accessed <time dateTime={source.accessed_on} className="font-mono">{source.accessed_on}</time>.{" "}
+          Accessed <time dateTime={source.accessed_on} className="font-mono">{source.accessed_on}</time>
+        </p>
+        <div className="mt-2 border-l-2 border-rule-strong bg-sheet px-3 py-2 text-sm">
           {source.archive_url && (
             isListedHost(source.archive_url, record) ? (
-              <span>Archived copy: {source.archive_url}</span>
+              <p>Archived copy: {source.archive_url}</p>
             ) : (
-              <a href={source.archive_url} rel="nofollow noopener noreferrer">Archived copy</a>
+              <p><a href={source.archive_url} rel="nofollow noopener noreferrer" className="font-semibold">
+                Archived copy of source [{number}]
+              </a></p>
             )
           )}
-          {source.archive_url && source.archive_note && ". "}
-          {source.archive_note}
-        </p>
+          {source.archive_note && (
+            <p><span className="font-medium">Archive note</span> · {source.archive_note}</p>
+          )}
+        </div>
       </div>
     </li>
   );

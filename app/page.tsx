@@ -1,6 +1,9 @@
+import Link from "next/link";
+import { DISCLOSURE_LABELS, STATUS_LABELS } from "@/lib/labels";
+import { datasetStats } from "@/lib/stats";
 import { RecordSearch } from "@/components/record-search";
 import { getRecords } from "@/lib/records";
-import { pageMetadata, SITE_NAME } from "@/lib/site";
+import { pageMetadata, SITE_NAME, SITE_URL } from "@/lib/site";
 import { summarize } from "@/lib/summary";
 
 export const metadata = pageMetadata({
@@ -9,9 +12,26 @@ export const metadata = pageMetadata({
   path: "/",
 });
 
+const milestone = 25;
+const dataset = {
+  "@context": "https://schema.org",
+  "@type": "Dataset",
+  name: "Peptide website records",
+  description: metadata.description,
+  url: SITE_URL + "/dataset.json",
+  distribution: {
+    "@type": "DataDownload",
+    encodingFormat: "application/json",
+    contentUrl: SITE_URL + "/dataset.json",
+  },
+};
+
 export default function HomePage() {
+  const records = getRecords();
+  const stats = datasetStats(records);
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(dataset).replace(/</g, "\\u003c") }} />
       <section aria-labelledby="register-heading">
         <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-link">
           Public domain records
@@ -22,16 +42,55 @@ export default function HomePage() {
         <p className="mt-3 max-w-3xl text-base text-muted sm:text-lg">
           A public, sourced record of websites that sell peptides.
         </p>
-        <div
-          aria-label="Editorial scope"
-          className="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-y border-rule py-3 text-xs font-medium uppercase tracking-[0.12em] text-muted"
-        >
-          <span>Domain history</span>
-          <span>Dated sources</span>
-          <span>Public corrections</span>
+        {stats.count < milestone && (
+          <div className="mt-5 border-y border-rule py-4">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+              <p className="font-semibold tabular-nums">{stats.count} of {milestone} hand-checked records</p>
+              <progress aria-label="Published records toward the first 25" value={stats.count} max={milestone}
+                className="h-2 w-40 accent-link" />
+            </div>
+            <p className="mt-2 max-w-3xl text-sm text-muted">
+              A person checks each record before publication. Each observation cites the pages checked and the date.
+              {" "}<Link href="/methodology">How records are made</Link>
+            </p>
+          </div>
+        )}
+      </section>
+      <RecordSearch records={records.map(summarize)} />
+      <section aria-labelledby="dataset-heading" className="mt-10 border-t border-rule-strong pt-5">
+        <h2 id="dataset-heading" className="text-xl font-semibold">Published dataset</h2>
+        <p className="mt-1 text-sm text-muted">
+          {stats.count} published {stats.count === 1 ? "record" : "records"} in the full dataset. Search filters do not change these counts.
+          {" "}<a href="/dataset.json">View the dated records and sources (JSON)</a>
+        </p>
+        <div className="mt-4 grid gap-6 sm:grid-cols-2 sm:gap-10">
+          <div>
+            <h3 className="font-semibold">Last recorded status</h3>
+            <dl>
+              {stats.statuses.map(({ status, total }) => (
+                <div key={status} className="flex justify-between border-b border-rule py-2">
+                  <dt>{STATUS_LABELS[status]}</dt><dd className="font-mono">{total}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+          <div>
+            <h3 className="font-semibold">Disclosures marked “Found”</h3>
+            <dl>
+              {stats.disclosures.map(({ field, found, percent }) => (
+                <div key={field} className="flex justify-between gap-2 border-b border-rule py-2">
+                  <dt>{DISCLOSURE_LABELS[field]}</dt>
+                  <dd className="tabular-nums">{percent === null ? "—" : `${found} of ${stats.count} (${percent}%)`}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-2 text-sm text-muted">
+              {stats.count ? "Percentages include all published records, including those marked “Not checked”." :
+                "Percentages appear with the first published record."}
+            </p>
+          </div>
         </div>
       </section>
-      <RecordSearch records={getRecords().map(summarize)} />
     </>
   );
 }
