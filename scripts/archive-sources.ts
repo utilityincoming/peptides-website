@@ -1,3 +1,4 @@
+import { waybackSearch } from "../lib/publication";
 import { getRecords } from "../lib/records";
 import { domainSchema } from "../lib/schema";
 
@@ -19,7 +20,7 @@ if (!domain.success || args.length !== 1) {
     console.log("Wayback searches only. Verify the capture date and contents before copying a snapshot URL.");
     for (const source of record.sources) {
       console.log(`\n[${source.id}] Accessed ${source.accessed_on} · ${source.url}`);
-      console.log(`https://web.archive.org/web/*/${source.url.split("#")[0]}`);
+      console.log(waybackSearch(source.url));
     }
   }
 }
