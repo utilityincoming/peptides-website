@@ -140,9 +140,14 @@
 .prose > h1 + p { font-size: 1.125rem; margin-block: 1.25rem }
 .prose li::marker { color: var(--muted); font-variant-numeric: tabular-nums }
 .prose :target, .section-title:target { scroll-margin-block: 1.5rem; border-color: var(--link) }
-.register-intro { display: grid; align-items: center; gap: 1.5rem }
+.register-intro { display: grid; align-items: center; gap: 1.25rem }
+.register-intro .page-title { font-size: clamp(2.25rem, 5vw, 3.75rem) }
+.milestone { display: grid; gap: .55rem }
+@media (forced-colors: none) {
+  .milestone progress { mask-image: repeating-linear-gradient(to right, black 0 calc(4% - 2px), transparent calc(4% - 2px) 4%) }
+}
 .milestone { border-top: 1px solid var(--rule); padding-top: 1rem }
-.milestone progress { display: block; height: 5px; background: var(--rule); border: 0; appearance: none }
+.milestone progress { display: block; height: .5rem; background: var(--rule); border: 0; appearance: none }
 .milestone progress::-webkit-progress-bar { background: var(--rule) }
 .milestone progress::-webkit-progress-value { background: var(--link) }
 .milestone progress::-moz-progress-bar { background: var(--link) }
@@ -150,14 +155,61 @@
   .register-intro { grid-template-columns: minmax(0, 1fr) 21rem; gap: 2rem }
   .milestone { border: 0; border-left: 1px solid var(--rule-strong); padding: 0 0 0 1.75rem }
 }
+.register-search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  margin-top: clamp(1.25rem, 3vw, 2.25rem);
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--rule-strong);
+  padding-block: 1rem .25rem;
+}
+.filter-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2.75rem;
+  font-size: .9375rem;
+  font-weight: 600;
+  color: var(--link);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.filter-toggle span:last-child { font-size: 1.25rem }
+.record-options { display: grid; gap: 1rem; min-width: 0; padding-block: .5rem 1rem }
+.record-options > div { min-width: 0 }
+@media (width < 48rem) {
+  .record-options[data-expanded="false"] { display: none }
+}
+@media (min-width: 30rem) {
+  .record-options { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) }
+}
+@media (min-width: 48rem) {
+  .filter-toggle { display: none }
+  .register-search { grid-template-columns: minmax(0, 1fr) minmax(25rem, 1fr); gap: 1.25rem; padding-bottom: 1rem }
+  .record-options { padding-block: 0 }
+}
+.record-domain { display: block; font-family: var(--font-mono, ui-monospace, monospace); font-weight: 600; overflow-wrap: anywhere }
+.record-links { display: flex; flex-wrap: wrap; gap: 0 1rem; font-size: .875rem }
+.record-links a:first-child { font-weight: 650 }
+.register-history { display: grid; gap: .4rem; line-height: 1.65; overflow-wrap: anywhere }
+.register-history time { font-family: var(--font-mono, ui-monospace, monospace); font-size: .8125rem }
+.register-history span:last-child { max-width: 76ch }
+@media (min-width: 68rem) {
+  .register-history { grid-template-columns: 22% minmax(0, 1fr); gap: .25rem }
+  .register-history time { display: block }
+  .register-table tbody th .record-links { display: grid; grid-template-columns: max-content max-content; gap: 0 .9rem }
+  .register-table tbody th .record-links a:first-child { grid-column: 1 / -1; justify-self: start }
+  .register-table tbody th .record-links a { min-height: 2rem }
+}
 .dataset dd { font-family: var(--font-mono, ui-monospace, monospace); text-align: end }
 .dataset dl { font-size: .9375rem }
 .register-table { width: 100%; text-align: left; font-size: .9375rem; border-block: 1px solid var(--rule-strong) }
-.register-table thead { background: color-mix(in srgb, var(--link) 5%, var(--page)) }
+.register-table thead { background: color-mix(in srgb, var(--link) 7%, var(--page)) }
 .register-table tbody { background: var(--sheet) }
 .register-table th, .register-table td { padding: .85rem .625rem; vertical-align: top }
 .register-table thead th { vertical-align: bottom; color: var(--ink); font-size: .8125rem }
-.register-table td[colspan] { border-top: 1px solid var(--rule); padding-block: 1rem }
+.register-table td[colspan] { background: color-mix(in srgb, var(--ink) 3%, var(--sheet)); border-top: 1px solid var(--rule); padding-block: 1rem }
 .register-table tbody:focus-within { background: color-mix(in srgb, var(--link) 4%, var(--sheet)) }
 .mobile-label { display: none }
 @media (min-width: 68rem) {
