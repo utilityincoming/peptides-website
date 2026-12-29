@@ -27,7 +27,7 @@ Also:
 ## Records
 
 - One file per domain: `data/sites/<domain>.json`. The shape is in `lib/schema.ts`, the rules in `lib/validate.ts`.
-- New records start with `draft: true`. Only a person sets it to `false`, after checking the record by hand.
+- In the private editorial workspace, new records start with `draft: true`. Only a person sets it to `false`, after checking the record by hand. Never commit drafts, worksheets or review reports to this public repository.
 - Set a source's `kind` to `regulator`, `court` or `official` only if that body published the page. The validator cannot check this.
 - Pages, search and the sitemap read records only through `getRecords()`, which leaves drafts out of production.
 
@@ -35,7 +35,7 @@ Also:
 
 | Command | Use |
 |---|---|
-| `npm run dev` | Local site, drafts included |
+| `npm run dev` | Local site with published records |
 | `npm run validate` | Check every record; also runs before each build |
 | `npm test` | Unit tests; each validator rule has a passing and a failing fixture |
 | `npm run typecheck` | Types; does not need an earlier build |

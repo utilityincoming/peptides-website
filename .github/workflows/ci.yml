@@ -28,8 +28,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run validate
-      - name: Validate local review summary
-        run: npm run --silent review:queue -- --summary > /dev/null
       - run: npm test
       # Before the build on purpose: typecheck must not rely on build output.
       - run: npm run typecheck
