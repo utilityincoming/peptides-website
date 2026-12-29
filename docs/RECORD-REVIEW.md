@@ -35,6 +35,23 @@ Open the printed file URL in a browser. Expand a domain and follow the numbered 
 
 The HTML is a snapshot in a new system temporary folder. Regenerate it after record edits. Checkboxes are scratch space for the current review. They never update records or grant approval. Keep the file local, delete it after use and do not attach it to issues or CI artifacts.
 
+## Archive availability
+
+See the [dated archive review](ARCHIVE-REVIEW.md). To repeat the lookup for one domain or every validated record, including drafts, run one command locally.
+
+```powershell
+npm run archive:check -- aminoclub.com
+npm run archive:check -- --all
+```
+
+This optional command sends the public source URL (without its fragment) and access date to the [Internet Archive availability API](https://archive.org/help/wayback_api.php). It skips credentials and query strings, requests metadata sequentially and stops on rate limiting. No saved copies are requested, no source documents are fetched and no records are edited. The offline `archive:sources` command remains available.
+
+- `candidate` means the response gave an exact timestamped replay URL with status 200. Compare the archived text, date and page identity to the cited observation. Check for redirects, access screens and personal information. A later capture alone cannot establish what appeared on an earlier date.
+- `empty` means the API returned an empty snapshot object for this lookup. It says nothing about other URLs, dates or archive services.
+- `unverified`, `skipped` and `rate-limited` require a separate check. Never infer absence from a failed request.
+
+Only paste a snapshot URL after manual review. Keep the original source URL, access date and dated scope. Leave a note if no suitable copy is verified. For registry URLs, review metadata only and never save or display registrant or contact information.
+
 ## Publication handoff
 
 For each record, a human checks the full evidence and confirms the operator's affiliation (a null field by itself does not prove no relationship). Do not enter reviewer identities, private contact data or confidential notes in the public repository. Unknown or unchecked facts may remain unknown; do not fill them to satisfy a checklist. If a source cannot be checked, leave the fact unchecked or the record in draft, as appropriate. Only the human reviewer changes `draft` to `false` in a publication PR. Keep `SITE_PUBLIC` unchanged until the operator explicitly authorizes indexing. After deployment, repeat the smoke checks against the deployed site using only public pages; no production deployment happens in the local smoke test.
