@@ -9,6 +9,19 @@ The first milestone is 25 **human-checked published records**, not 25 domain nam
 5. Review for personal information, neutral wording and correct source references. A person alone changes `draft` to `false` after checking the record. Log any accepted corrections; do not silently rewrite history.
 6. Run the validation, tests, typecheck and build commands. Inspect the record and its references in development, then review the publication PR. Run the local production smoke test after building (`npm run smoke:publication`); CI does this automatically. The smoke test checks homepage record links, dossier routes, datasets, sitemap and selected privacy headers against the current published set, and verifies every draft route returns 404. CI also runs a second disposable build using a synthetic record on the reserved example.com domain to exercise the published route. The fixture is never committed or deployed. The checks do not contact listed sites or establish the truth of any record.
 
+## Field checklist
+
+See the [2026-12-28 founding draft review](FOUNDING-REVIEW.md) for the initial evidence inventory. Regenerate the checklist locally for the current draft set or a single draft.
+
+```powershell
+npm run review:drafts
+npm run review:drafts -- aminoclub.com
+```
+
+Match each bracketed source ID to the URL and access date under Sources and archives. For an absence, check the date and exact cited pages. Keep unchecked fields separate. Verify any recorded copy manually, including its timestamp, before relying on it. Never paste a Wayback search URL into a record. Leave private review notes out of version control.
+
+The commands read validated local files and print to the terminal. They do not fetch pages, write records or authorize publication.
+
 ## Publication handoff
 
 For each record, a human checks the full evidence and confirms the operator's affiliation (a null field by itself does not prove no relationship). Do not enter reviewer identities, private contact data or confidential notes in the public repository. Unknown or unchecked facts may remain unknown; do not fill them to satisfy a checklist. If a source cannot be checked, leave the fact unchecked or the record in draft, as appropriate. Only the human reviewer changes `draft` to `false` in a publication PR. Keep `SITE_PUBLIC` unchanged until the operator explicitly authorizes indexing. After deployment, repeat the smoke checks against the deployed site using only public pages; no production deployment happens in the local smoke test.
