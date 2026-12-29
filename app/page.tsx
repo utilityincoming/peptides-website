@@ -19,6 +19,7 @@ const dataset = {
   name: "Peptide website records",
   description: metadata.description,
   url: SITE_URL + "/dataset.json",
+  subjectOf: SITE_URL + "/dataset",
   distribution: {
     "@type": "DataDownload",
     encodingFormat: "application/json",
@@ -65,8 +66,11 @@ export default function HomePage() {
         <h2 id="dataset-heading" tabIndex={-1} className="section-title scroll-mt-4">Published dataset</h2>
         <p className="mt-1 text-sm text-muted">
           {stats.count} published {stats.count === 1 ? "record" : "records"} in the full dataset. Search filters do not change these counts.
-          {" "}<a href="/dataset.json">View the dated records and sources (JSON)</a>
         </p>
+        <div className="mt-2 flex flex-wrap items-center gap-x-6 text-sm">
+          <a className="py-3 font-semibold" href="/dataset.json" download>Download published records (JSON)</a>
+          <Link className="py-3" href="/dataset">Dataset guide and schema</Link>
+        </div>
         <div className="mt-6 grid gap-7 sm:grid-cols-2 sm:gap-12">
           <div>
             <h3 className="border-b border-rule-strong pb-2 font-semibold">Last recorded status</h3>

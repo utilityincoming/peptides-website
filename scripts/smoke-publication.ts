@@ -6,6 +6,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { getRecords } from "../lib/records";
 import { isListedHost } from "../lib/links";
 import type { SiteRecord } from "../lib/schema";
+import { datasetSchema } from "../lib/dataset-schema";
 import { makeDataset } from "../lib/dataset";
 import { REPO_URL, SITE_URL } from "../lib/site";
 
@@ -123,11 +124,29 @@ async function main() {
     const dataset = await request("/dataset.json");
     assert.equal(dataset.status, 200);
     assert.equal(dataset.headers.get("x-robots-tag"), "noindex");
-    assert.deepEqual(await dataset.json(), makeDataset(records), "Dataset differs from published records");
+    assert.equal(dataset.headers.get("content-disposition"), 'attachment; filename="peptides-website-records.json"');
+    assert(dataset.headers.get("link")?.includes(SITE_URL + "/dataset.schema.json"));
+    const raw = await dataset.text();
+    assert.equal(raw, JSON.stringify(makeDataset(records), null, 2) + "\n", "Unexpected dataset bytes");
+    const schema = await request("/dataset.schema.json");
+    assert.equal(schema.status, 200);
+    assert.equal(schema.headers.get("x-robots-tag"), "noindex");
+    assert(schema.headers.get("content-type")?.startsWith("application/schema+json"));
+    assert.deepEqual(await schema.json(), JSON.parse(JSON.stringify(datasetSchema())));
+    assert(html.includes('href="/dataset"'));
+    const guide = await request("/dataset");
+    assert.equal(guide.status, 200);
+    const guideHtml = await guide.text();
+    checkMetadata(guideHtml);
+    assert(guideHtml.includes('href="/dataset.json"'));
+    assert(guideHtml.includes('href="/dataset.schema.json"'));
+    assert(guideHtml.replaceAll("<!-- -->", "").includes(Buffer.byteLength(raw).toLocaleString("en-US") + " bytes"));
+    for (const draft of drafts) assert(!guideHtml.includes(draft.domain), "Draft domain in guide");
 
     const sitemap = await request("/sitemap.xml");
     assert.equal(sitemap.status, 200);
     const xml = await sitemap.text();
+    assert(xml.includes(`<loc>${SITE_URL}/dataset</loc>`));
     const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]!);
     assert.deepEqual(urls.filter((u) => u.startsWith(SITE_URL + "/site/")).sort(),
       published.map((r) => `${SITE_URL}/site/${r.domain}`).sort(), "Sitemap record URLs differ from published set");
