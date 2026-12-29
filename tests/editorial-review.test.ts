@@ -36,6 +36,7 @@ it("separates draft validation from dates and never changes the input", () => {
   expect(summary).toMatchObject({
     published: 1, remaining_to_25: 24, drafts_requiring_human_review: 2,
     drafts_with_publication_issues: 1, drafts_without_publication_issues: 1,
+    drafts_with_issues_by_field: { last_checked: 1 },
     source_entries: 6, published_source_reminders: 2, draft_source_reminders: 4,
   });
   expect(JSON.stringify(summary)).not.toContain("example.com");

@@ -47,6 +47,12 @@ export function editorialReview(records: readonly SiteRecord[], days = REMINDER_
   }));
   const reminders = inventory.flatMap(({ domain, draft, sources }) =>
     sources.filter((source) => source.reminder).map((source) => ({ domain, draft, ...source })));
+  // Count each draft once per field, even if a list contains multiple uncited items.
+  const byField = new Map<string, number>();
+  for (const draft of drafts) {
+    const fields = draft.publication_validation_issues.map(({ field }) => field.replace(/\[\d+\]/g, "[]"));
+    for (const field of new Set(fields)) byField.set(field, (byField.get(field) ?? 0) + 1);
+  }
   const summary = {
     as_of_utc: today,
     published,
@@ -54,6 +60,7 @@ export function editorialReview(records: readonly SiteRecord[], days = REMINDER_
     drafts_requiring_human_review: drafts.length,
     drafts_with_publication_issues: drafts.filter((d) => d.publication_validation_issues.length > 0).length,
     drafts_without_publication_issues: drafts.filter((d) => !d.publication_validation_issues.length).length,
+    drafts_with_issues_by_field: Object.fromEntries(byField),
     reminder_days: days,
     source_entries: inventory.reduce((sum, row) => sum + row.sources.length, 0),
     published_source_reminders: reminders.filter((row) => !row.draft).length,
