@@ -41,3 +41,6 @@ jobs:
           cp tests/fixtures/fact-without-source/pass/example.com.json data/sites/example.com.json
           npm run build
           npm run smoke:publication
+      - name: One-time Wayback metadata check
+        if: github.event_name == 'pull_request' && github.head_ref == 'codex/wayback-review-25'
+        run: npm run archive:check -- --all
