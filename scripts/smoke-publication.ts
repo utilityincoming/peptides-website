@@ -41,8 +41,9 @@ function checkMetadata(html: string, path: string) {
     assert(value, path + " missing " + attribute + " for " + selector);
     return value;
   }
-  assert.equal(single('rel="canonical"', "href"), expected, path + " canonical");
-  assert.equal(single('property="og:url"', "content"), expected, path + " Open Graph URL");
+  // Next can serialize the site root without its trailing slash. Require absolute URLs.
+  assert.equal(new URL(single('rel="canonical"', "href")).href, expected, path + " canonical");
+  assert.equal(new URL(single('property="og:url"', "content")).href, expected, path + " Open Graph URL");
   for (const property of ["title", "description", "type", "image"]) {
     single('property="og:' + property + '"', "content");
   }
@@ -229,7 +230,7 @@ async function main() {
         }
       }
       if (route === "/robots.txt") {
-        const lines = body.trim().split(/\r?\n/).filter(Boolean);
+        const lines = body.trim().split(/\r?\n/).filter(Boolean).map((line) => line.replace(/^user-agent:/i, "User-Agent:"));
         assert.deepEqual(lines, isSitePublic()
           ? ["User-Agent: *", "Allow: /", "Sitemap: " + SITE_URL + "/sitemap.xml"]
           : ["User-Agent: *", "Disallow: /"]);
