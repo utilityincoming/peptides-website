@@ -1,9 +1,10 @@
+import { DatasetMetadata } from "@/components/structured-data";
 import Link from "next/link";
 import { DISCLOSURE_LABELS, STATUS_LABELS } from "@/lib/labels";
 import { datasetStats } from "@/lib/stats";
 import { RecordSearch } from "@/components/record-search";
 import { getRecords } from "@/lib/records";
-import { pageMetadata, SITE_NAME, SITE_URL } from "@/lib/site";
+import { pageMetadata, SITE_NAME } from "@/lib/site";
 import { summarize } from "@/lib/summary";
 
 export const metadata = pageMetadata({
@@ -13,26 +14,13 @@ export const metadata = pageMetadata({
 });
 
 const milestone = 25;
-const dataset = {
-  "@context": "https://schema.org",
-  "@type": "Dataset",
-  name: "Peptide website records",
-  description: metadata.description,
-  url: SITE_URL + "/dataset.json",
-  subjectOf: SITE_URL + "/dataset",
-  distribution: {
-    "@type": "DataDownload",
-    encodingFormat: "application/json",
-    contentUrl: SITE_URL + "/dataset.json",
-  },
-};
 
 export default function HomePage() {
   const records = getRecords();
   const stats = datasetStats(records);
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(dataset).replace(/</g, "\\u003c") }} />
+      <DatasetMetadata />
       <section aria-labelledby="register-heading" className="register-intro">
         <div>
           <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-link">

@@ -1,3 +1,4 @@
+import { DatasetMetadata } from "@/components/structured-data";
 import Link from "next/link";
 import { GuideLayout } from "@/components/guide-layout";
 import { publishedDataset, serializeDataset } from "@/lib/dataset";
@@ -24,6 +25,7 @@ export default function DatasetPage() {
           title: "Download the register",
           content: (
             <>
+              <DatasetMetadata />
               <div className="notice">
                 <p className="font-semibold tabular-nums">
                   {dataset.count} published {dataset.count === 1 ? "record" : "records"}
