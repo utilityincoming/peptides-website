@@ -77,3 +77,15 @@ it("provides distinct offline workspace filters for both types of follow-up", ()
   expect(html).toContain("Source reminders: 2");
   expect(html).toContain("Review reminder");
 });
+
+it("keeps numbered planning slots local and out of single-domain worksheets", () => {
+  const live = fixture();
+  const draft = { ...fixture(), domain: "draft.example.com", draft: true, last_checked: null };
+  const html = renderWorkspace([draft, live])!;
+  expect(html).toContain("First 25 records · 1 published · 24 remaining");
+  expect(html.match(/Open slot/g)).toHaveLength(23);
+  expect(html).toContain('href="#draft-draft.example.com"');
+  expect(html).toContain('id="draft-draft.example.com"');
+  expect(html).toContain("Resolve validation issues");
+  expect(renderWorkspace([draft, live], draft.domain)).not.toContain('id="backlog"');
+});

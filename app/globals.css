@@ -142,18 +142,11 @@
 .prose :target, .section-title:target { scroll-margin-block: 1.5rem; border-color: var(--link) }
 .register-intro { display: grid; align-items: center; gap: 1.25rem }
 .register-intro .page-title { font-size: clamp(2.25rem, 5vw, 3.75rem) }
-.milestone { display: grid; gap: .55rem }
-@media (forced-colors: none) {
-  .milestone progress { mask-image: repeating-linear-gradient(to right, black 0 calc(4% - 2px), transparent calc(4% - 2px) 4%) }
-}
-.milestone { border-top: 1px solid var(--rule); padding-top: 1rem }
-.milestone progress { display: block; height: .5rem; background: var(--rule); border: 0; appearance: none }
-.milestone progress::-webkit-progress-bar { background: var(--rule) }
-.milestone progress::-webkit-progress-value { background: var(--link) }
-.milestone progress::-moz-progress-bar { background: var(--link) }
+.reading-guide { display: grid; justify-items: start; gap: .55rem }
+.reading-guide { border-top: 1px solid var(--rule); padding-top: 1rem }
 @media (min-width: 64rem) {
   .register-intro { grid-template-columns: minmax(0, 1fr) 21rem; gap: 2rem }
-  .milestone { border: 0; border-left: 1px solid var(--rule-strong); padding: 0 0 0 1.75rem }
+  .reading-guide { border: 0; border-left: 1px solid var(--rule-strong); padding: 0 0 0 1.75rem }
 }
 .register-search {
   display: grid;
@@ -397,6 +390,5 @@
 @media (forced-colors: active) {
   :focus-visible { outline: 3px solid Highlight }
   .masthead [aria-current] { text-decoration: underline }
-  .milestone progress { appearance: auto }
   .citation:target, .source-entry:target, .source-archive:target { outline: 2px dashed Highlight }
 }

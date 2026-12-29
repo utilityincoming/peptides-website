@@ -13,8 +13,6 @@ export const metadata = pageMetadata({
   path: "/",
 });
 
-const milestone = 25;
-
 export default function HomePage() {
   const records = getRecords();
   const stats = datasetStats(records);
@@ -28,19 +26,10 @@ export default function HomePage() {
             Look up websites that sell peptides by domain. Each record covers site status, domain history and disclosures.
           </p>
         </div>
-        <div className="milestone">
-          <p className="font-semibold tabular-nums">
-            {stats.count < milestone
-              ? `${stats.count} of ${milestone} hand-checked records`
-              : `${stats.count} hand-checked records`}
-          </p>
-          {stats.count < milestone && (
-            <progress aria-label="Published records toward the first 25" value={stats.count} max={milestone}
-              className="w-full accent-link" />
-          )}
+        <div className="reading-guide">
+          <Link className="font-semibold" href="/methodology#reading">How to read a record</Link>
           <p className="text-sm leading-relaxed text-muted">
-            A person checks each record against dated sources.{" "}
-            <Link href="/methodology#reading">How to read a record</Link>
+            “Last checked” tells you when someone confirmed the site’s status. Numbered references lead to the sources.
           </p>
         </div>
       </section>
