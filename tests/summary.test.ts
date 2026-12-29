@@ -17,6 +17,7 @@ it("summarizes the newest history entry and each disclosure", () => {
     disclosures: { legal_entity: "found", address: "not_found", testing_lab: "not_checked" },
     checked_on: { address: "2026-01-10", testing_lab: null },
     affiliated: false,
+    source_count: record.sources.length,
   });
 });
 

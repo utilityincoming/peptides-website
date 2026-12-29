@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { DISCLOSURE_LABELS, RESULT_LABELS, STATUS_LABELS } from "@/lib/labels";
 import type { SiteStatus } from "@/lib/schema";
 import { normalizeQuery } from "@/lib/search";
@@ -16,6 +16,7 @@ const DISCLOSURES = Object.keys(DISCLOSURE_LABELS) as (keyof typeof DISCLOSURE_L
 const CONTROL = "h-12 min-w-0 w-full rounded-[3px] border border-rule-strong bg-sheet px-3 py-2.5 text-base text-ink placeholder:text-muted";
 
 export function RecordSearch({ records }: { records: RecordSummary[] }) {
+  const [expanded, setExpanded] = useState(false);
   const search = useRef<HTMLInputElement>(null);
   const results = useRef<HTMLParagraphElement>(null);
   const { filters, update } = useRecordSearch();
@@ -25,10 +26,12 @@ export function RecordSearch({ records }: { records: RecordSummary[] }) {
   const counts = new Map<SiteStatus, number>();
   for (const record of domains) counts.set(record.status, (counts.get(record.status) ?? 0) + 1);
   const matches = status === "all" ? domains : domains.filter((record) => record.status === status);
-  const changed = input !== "" || status !== "all" || sort !== "domain";
+  const adjusted = status !== "all" || sort !== "domain";
+  const changed = input !== "" || adjusted;
 
   function describeResults(): string {
     const description = `${query ? ` matching "${query}"` : ""}${status === "all" ? "" : ` with status ${STATUS_LABELS[status]}`}`;
+    if (!query && status === "all") return `${records.length} ${records.length === 1 ? "record" : "records"}`;
     if (matches.length > 0) return `${matches.length} of ${records.length} ${records.length === 1 ? "record" : "records"}${description}`;
     return `No records${description}.`;
   }
@@ -56,11 +59,11 @@ export function RecordSearch({ records }: { records: RecordSummary[] }) {
           event.preventDefault();
           results.current?.focus();
         }}
-        className="register-search mt-7 grid gap-3 border-y border-rule-strong py-5 min-[30rem]:grid-cols-[2fr_3fr] md:grid-cols-[minmax(0,2fr)_minmax(9rem,1fr)_minmax(14rem,1.25fr)] md:gap-5"
+        className="register-search"
       >
-        <div className="min-w-0 min-[30rem]:max-md:col-span-2">
+        <div className="min-w-0">
           <label htmlFor="domain-search" className="mb-1.5 block text-sm font-semibold">
-            Search by domain
+            Find a record
           </label>
           <input
             ref={search}
@@ -78,39 +81,49 @@ export function RecordSearch({ records }: { records: RecordSummary[] }) {
             className={`${CONTROL} font-mono placeholder:text-muted`}
           />
           <p id="search-hint" className="mt-1.5 text-sm text-muted">
-            Enter part of a domain or paste a URL. Search stays in this browser.
+            Search stays in this browser.
           </p>
         </div>
-        <div>
-          <label htmlFor="status-filter" className="mb-1.5 block text-sm font-semibold">
-            Status
-          </label>
-          <select
-            id="status-filter"
-            value={status}
-            onChange={(event) => update({ status: event.target.value as SiteStatus | "all" })}
-            className={CONTROL}
-          >
-            <option value="all">All ({domains.length})</option>
-            {STATUSES.map((value) => (
-              <option key={value} value={value}>{STATUS_LABELS[value]} ({counts.get(value) ?? 0})</option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label htmlFor="sort-order" className="mb-1.5 block text-sm font-semibold">
-            Sort by
-          </label>
-          <select
-            id="sort-order"
-            value={sort}
-            onChange={(event) => update({ sort: event.target.value as SortOrder })}
-            className={CONTROL}
-          >
-            {(Object.keys(SORT_LABELS) as SortOrder[]).map((value) => (
-              <option key={value} value={value}>{SORT_LABELS[value]}</option>
-            ))}
-          </select>
+        <button type="button" className="filter-toggle" aria-controls="record-options"
+          aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+          <span>Status and sort
+            {status !== "all" && ` · ${STATUS_LABELS[status]}`}
+            {sort !== "domain" && ` · ${SORT_LABELS[sort]}`}
+          </span>
+          <span aria-hidden="true">{expanded ? "−" : "+"}</span>
+        </button>
+        <div id="record-options" className="record-options" data-expanded={expanded}>
+          <div>
+            <label htmlFor="status-filter" className="mb-1.5 block text-sm font-semibold">
+              Status
+            </label>
+            <select
+              id="status-filter"
+              value={status}
+              onChange={(event) => update({ status: event.target.value as SiteStatus | "all" })}
+              className={CONTROL}
+            >
+              <option value="all">All ({domains.length})</option>
+              {STATUSES.map((value) => (
+                <option key={value} value={value}>{STATUS_LABELS[value]} ({counts.get(value) ?? 0})</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="sort-order" className="mb-1.5 block text-sm font-semibold">
+              Sort by
+            </label>
+            <select
+              id="sort-order"
+              value={sort}
+              onChange={(event) => update({ sort: event.target.value as SortOrder })}
+              className={CONTROL}
+            >
+              {(Object.keys(SORT_LABELS) as SortOrder[]).map((value) => (
+                <option key={value} value={value}>{SORT_LABELS[value]}</option>
+              ))}
+            </select>
+          </div>
         </div>
         <button type="submit" className="sr-only focus:not-sr-only focus:min-h-11 focus:font-semibold">
           Skip to results
@@ -136,7 +149,9 @@ export function RecordSearch({ records }: { records: RecordSummary[] }) {
               Show all statuses for this search ({domains.length})
             </button>
           ) : (
-            <p>Try a shorter domain. The register is incomplete.</p>
+            <p>Try a shorter domain. The register is incomplete.{" "}
+              <Link href="/corrections#proposal">Propose a new record</Link>
+            </p>
           )}
         </div>
       )}
@@ -162,14 +177,18 @@ export function RecordSearch({ records }: { records: RecordSummary[] }) {
                 <tbody role="rowgroup" key={record.domain} className="border-b border-rule align-top last:border-0">
                   <tr role="row">
                     <th role="rowheader" scope="row" className="px-2 py-2 font-normal">
-                      <Link prefetch={false} href={`/site/${record.domain}`} className="font-mono font-semibold wrap-anywhere">
-                        {record.domain}
-                      </Link>
-                      <div className="flex flex-wrap gap-x-4 text-sm">
-                        {["Sources", "History"].map((label) => (
-                          <Link prefetch={false} key={label} href={`/site/${record.domain}#${label.toLowerCase()}`}
-                            className="py-2" aria-label={`${label} for ${record.domain}`}>{label}</Link>
-                        ))}
+                      <span className="record-domain">{record.domain}</span>
+                      <div className="record-links">
+                        <Link prefetch={false} href={`/site/${record.domain}`} aria-label={`Open record for ${record.domain}`}>
+                          Open record
+                        </Link>
+                        <Link prefetch={false} href={`/site/${record.domain}#sources`}
+                          aria-label={`${record.source_count} ${record.source_count === 1 ? "source" : "sources"} for ${record.domain}`}>
+                          {record.source_count} {record.source_count === 1 ? "source" : "sources"}
+                        </Link>
+                        <Link prefetch={false} href={`/site/${record.domain}#history`} aria-label={`History for ${record.domain}`}>
+                          History
+                        </Link>
                       </div>
                       {record.affiliated && <span className="block text-sm">Affiliated with this project&apos;s operator</span>}
                       {record.draft && <span className="block text-sm">Draft, not published</span>}
@@ -193,9 +212,9 @@ export function RecordSearch({ records }: { records: RecordSummary[] }) {
                   {record.latest_change && (
                     <tr role="row">
                       <td role="cell" colSpan={4 + DISCLOSURES.length} className="px-2 pb-2 text-sm">
-                        <span className="block max-w-[76ch] wrap-anywhere leading-relaxed">
-                          <span className="text-muted">Latest entry, {record.latest_change.date}:</span>{" "}
-                          {record.latest_change.change}
+                        <span className="register-history">
+                          <span className="text-muted">Latest entry <time dateTime={record.latest_change.date}>{record.latest_change.date}</time></span>
+                          <span>{record.latest_change.change}</span>
                         </span>
                       </td>
                     </tr>

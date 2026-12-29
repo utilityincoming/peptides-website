@@ -52,10 +52,32 @@ try {
           await page.waitForLoadState("networkidle");
           assert(!requests.some((name) => name.startsWith("/site/")), label + " prefetched a record");
           const search = page.locator("#domain-search");
+          const options = page.locator("#record-options");
+          const toggle = page.locator(".filter-toggle");
+          if (width < 768) {
+            assert(await options.isHidden(), label + " options should start collapsed");
+            await toggle.focus();
+            await page.keyboard.press("Enter");
+            assert(await options.isVisible(), label + " keyboard filter expansion");
+            await page.selectOption("#sort-order", "checked");
+            await toggle.click();
+            assert(await options.isHidden());
+            assert((await toggle.innerText()).includes("Last checked"));
+          } else {
+            assert(await options.isVisible() && await toggle.isHidden());
+          }
+          const row = page.locator(".register-table tbody").first();
+          const domain = await row.locator(".record-domain").innerText();
+          const record = records.find((r) => r.domain === domain);
+          assert(record);
+          assert.equal(await row.getByRole("link", { name: "Open record for " + domain }).getAttribute("href"), "/site/" + domain);
+          assert((await row.locator('a[href$="#sources"]').innerText()).startsWith(record.sources.length + " "));
           await search.fill("no-match.invalid");
+          await page.locator('a[href="/corrections#proposal"]').waitFor();
           await search.press("Enter");
           await page.locator('[role="status"]:focus').waitFor();
           await page.getByRole("button", { name: "Reset search and sort" }).click();
+          assert.equal(await page.inputValue("#sort-order"), "domain");
           assert(await search.evaluate((el) => el === document.activeElement), label + " reset focus");
         }
       }

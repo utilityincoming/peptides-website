@@ -3,6 +3,7 @@ import { normalizeQuery } from "./search";
 
 /** The part of a record sent to the browser for the table on the home page. */
 export type RecordSummary = Pick<SiteRecord, "domain" | "draft" | "status" | "last_checked" | "registered_on"> & {
+  source_count: number;
   affiliated: boolean;
   disclosures: Record<(typeof DISCLOSURE_FIELDS)[number], SiteRecord["disclosures"]["address"]["result"]>;
   checked_on: Record<(typeof DISCLOSURE_FIELDS)[number], string | null>;
@@ -13,6 +14,7 @@ export function summarize(record: SiteRecord): RecordSummary {
   const latest = record.history.at(-1);
   return {
     domain: record.domain,
+    source_count: record.sources.length,
     draft: record.draft,
     status: record.status,
     last_checked: record.last_checked,
