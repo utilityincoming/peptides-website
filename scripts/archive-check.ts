@@ -22,7 +22,10 @@ if (args.length !== 1 || (filter !== "--all" && !domainSchema.safeParse(filter).
   for (const [index, { domain, source }] of queue.entries()) {
     if (index) await pause(1200);
     const result = await checkArchive(source);
-    console.log(JSON.stringify({ domain, id: source.id, checked: new Date().toISOString().slice(0, 10), ...result }));
+    const metadata = source.id === "rdap" && result.state === "candidate"
+      ? { state: result.state, timestamp: result.timestamp }
+      : result;
+    console.log(JSON.stringify({ domain, id: source.id, checked: new Date().toISOString().slice(0, 10), ...metadata }));
     if (result.state === "rate-limited") {
       console.error("Rate limited. Remaining sources were not checked.");
       process.exitCode = 1;
