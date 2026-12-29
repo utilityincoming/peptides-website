@@ -3,6 +3,7 @@ import { spawn } from "node:child_process";
 import { createServer } from "node:net";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
+import { auditPublicLinks } from "../lib/public-links";
 import { getRecords } from "../lib/records";
 import { isListedHost } from "../lib/links";
 import type { SiteRecord } from "../lib/schema";
@@ -128,6 +129,7 @@ async function main() {
     assert.equal(home.headers.get("referrer-policy"), "same-origin");
     assert.equal(home.headers.get("x-dns-prefetch-control"), "off");
     const html = await home.text();
+    const pages = new Map([["/", html]]);
     checkMetadata(html, "/");
     assert.match(html, /property="og:image" content="https:\/\/peptides\.website\/opengraph-image/);
     await checkPng(await request("/opengraph-image"), 1200, 630);
@@ -162,6 +164,7 @@ async function main() {
     const guide = await request("/dataset");
     assert.equal(guide.status, 200);
     const guideHtml = await guide.text();
+    pages.set("/dataset", guideHtml);
     checkMetadata(guideHtml, "/dataset");
     assert.deepEqual(structuredData(guideHtml, "Dataset"), structured);
     assert(guideHtml.includes('href="/dataset.json"'));
@@ -198,6 +201,7 @@ async function main() {
         assert(body.includes('href="/#records"'));
         assert(body.includes('href="/methodology#reading"'));
         assert(body.includes('href="/corrections"'));
+        pages.set("/site/" + record.domain, body);
         checkMetadata(body, "/site/" + record.domain);
         const page = structuredData(body, "WebPage");
         assert.equal(page.url, SITE_URL + "/site/" + record.domain);
@@ -212,6 +216,7 @@ async function main() {
       assert.equal(res.status, 200, `${route} must exist`);
       const body = await res.text();
       if (route !== "/robots.txt") {
+        pages.set(route, body);
         checkMetadata(body, route);
         const sections = route === "/methodology"
           ? ["reading", "sources", "rules", "domain-dates", "scope", "corrections", "disclosure", "privacy"]
@@ -236,6 +241,9 @@ async function main() {
           : ["User-Agent: *", "Disallow: /"]);
       }
     }
+    const audit = auditPublicLinks(pages, ["/dataset.json", "/dataset.schema.json"]);
+    assert.deepEqual(audit.issues, []);
+    console.log("Internal links checked", audit.checked);
     console.log(`Publication smoke passed: ${published.length} published, ${drafts.length} draft routes excluded; homepage, sitemap, dataset and privacy headers checked.`);
   } finally {
     child.kill();

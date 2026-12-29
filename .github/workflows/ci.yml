@@ -31,6 +31,9 @@ jobs:
       - name: Report aggregate publication and source review counts
         run: npm run --silent review:queue -- --summary
       - run: npm test
+      - name: First read-only production check
+        continue-on-error: true
+        run: npm run check:production
       # Before the build on purpose: typecheck must not rely on build output.
       - run: npm run typecheck
       - run: npm run build
