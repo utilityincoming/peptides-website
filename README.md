@@ -2,7 +2,7 @@
 
 A public record of the websites that sell peptides: what is online, what has gone dark, and what the public record says. Every fact is dated and sourced.
 
-**Status:** early build. The first milestone is 25 hand-checked sites.
+This public repository contains the website and published records. Keep drafts, evidence inventories and review worksheets in the private editorial repository.
 
 ## What this covers
 
@@ -95,9 +95,9 @@ Run `npm run smoke:publication` after the production build with the same environ
 
 ## Research workflow and dataset
 
-Use `npm run review:visits` for a blank local worksheet and [preview instructions](docs/RECORD-REVIEW.md#human-status-visits) for human-confirmed visits. The tool writes temporary files only.
+A person must verify the record, its sources and dates before copying an approved JSON file here with `draft: false`. New JSON files are ignored by default. Stage only the reviewed file with `git add -f -- data/sites/example.com.json`, substituting its exact name. Never push a draft to a public branch. CI can reject a draft only after it has been pushed.
 
-Run `npm run review:queue` locally for the draft review queue, hypothetical publication validation and progress toward 25 published records. It also lists source entries accessed at least 30 UTC calendar days ago across drafts and published records. Use `npm run --silent review:queue -- --summary` for aggregate counts. Reminders do not affect validation. The command never changes records or approves publication. After `npm run build`, run `npm run smoke:publication` to verify the local production build's record routes, homepage, sitemap and dataset; CI runs this check automatically. Run `npm run observe -- <record-domain>` for a single HTTPS HEAD observation, or `npm run observe -- --published` for published records only. These observations are not editorial statuses, never edit data, and require manual confirmation. See [review workflow](docs/RECORD-REVIEW.md).
+After `npm run build`, run `npm run smoke:publication` to verify the local production build's record routes, homepage, sitemap and dataset; CI runs this check automatically. Run `npm run observe -- <record-domain>` for a single HTTPS HEAD observation, or `npm run observe -- --published` for published records only. These observations are not editorial statuses, never edit data, and require manual confirmation.
 
 The [dataset guide](https://peptides.website/dataset) is served at `/dataset`. The published, versioned JSON snapshot is available at `/dataset.json`. It contains no drafts even in development. The schema version identifies the export format. The response links to `/dataset.schema.json` with the `describedby` relation.
 
@@ -105,13 +105,13 @@ The JSON Schema (2020-12) describes the published structure using the existing r
 
 ## External citations
 
-Use `npm run check:citations -- --published` for an optional local check of recorded HTTPS sources and archive links. See [citation checks](docs/RECORD-REVIEW.md#citation-checks) for the single-domain command, scope and manual verification steps. This is separate from the production monitor. It never saves response bodies, changes records or submits archive captures.
+Use `npm run check:citations -- --published` for an optional local check of recorded HTTPS sources and archive links. For one published record, pass its domain instead of `--published`. Verify each response manually before editing a citation. This is separate from the production monitor. It never saves response bodies, changes records or submits archive captures.
 
 ## Production register checks
 
 The **Production register checks** workflow runs daily at 12:17 UTC and on manual dispatch from main. To run the same check from a checkout of the deployed revision, use `npm run check:production`.
 
-The check requests only the register’s own public pages, published record routes, dataset, schema, sitemap and robots file. It compares the deployment with the checkout and checks canonical URLs, indexing directives and privacy headers. Internal page links and fragments are checked against the pages already downloaded. It never follows redirects, probes draft routes, visits vendor or archive links, changes records or submits issues. Both the production check and local publication smoke tests compare homepage record links with the published set. They scan public responses for known offline review fields and check the homepage and guides for draft domains. Record observations may cite other domains. These checks report the affected route and issue category without printing matched content.
+The check requests only the register’s own public pages, published record routes, dataset, schema, sitemap and robots file. It compares the deployment with the checkout and checks canonical URLs, indexing directives and privacy headers. Internal page links and fragments are checked against the pages already downloaded. It never follows redirects, probes draft routes, visits vendor or archive links, changes records or submits issues. Both the production check and local publication smoke tests compare homepage record links with the published set. They scan public responses for known offline review fields and check the homepage and guides against any draft domains supplied in test data. Record observations may cite other domains. These checks report the affected route and issue category without printing matched content.
 
 A mismatch may occur while a deployment is pending. Compare the deployed revision with main and rerun the workflow after deployment. A failed request describes the monitor’s observation only. No listed site status changes. If indexing is explicitly authorized later, align the monitor’s expected `SITE_PUBLIC` setting with that deployment.
 
@@ -122,7 +122,6 @@ After the production build, CI runs Chrome against the local site. It checks key
 ## Roadmap
 
 - [x] Record schema and validation
-- [ ] First 25 records, checked by hand
 - [x] Static record pages and search by domain
 - [x] Methodology and corrections pages
 - [ ] Scheduled uptime and redirect checks, confirmed by a person before a status changes

@@ -1,10 +1,7 @@
-import followUp from "../docs/archive-follow-up.json" with { type: "json" };
-import { reviewEvidence } from "../lib/review-evidence";
-import sample from "./fixtures/fact-without-source/pass/example.com.json" with { type: "json" };
 import { expect, it, vi } from "vitest";
 import { captureDate } from "../lib/archive-check";
 import { observeCitation } from "../lib/observe";
-import type { Source, SiteRecord } from "../lib/schema";
+import type { Source } from "../lib/schema";
 
 const source: Source = {
   id: "policy", kind: "other", accessed_on: "2025-01-01",
@@ -48,18 +45,4 @@ it("rejects invalid calendar dates and future archive metadata", () => {
   for (const value of ["20250229010000", "20250101240000", "99990101010000", "0000"]) {
     expect(captureDate(value)).toBeNull();
   }
-});
-
-it("matches the follow-up only to the original dated citation", () => {
-  const hit = followUp.archives[0]!;
-  const record = { ...(sample as SiteRecord), domain: hit.domain, sources: [{
-    ...source, id: hit.id, url: hit.url, accessed_on: hit.accessed,
-    archive_url: null, archive_note: "No copy linked.",
-  }] };
-  expect(reviewEvidence(record).candidates[0]).toMatchObject({
-    timing: "before", checked: hit.checked,
-    replay: "https://web.archive.org/web/" + hit.timestamp + "/" + hit.url,
-  });
-  record.sources[0]!.accessed_on = "2025-01-01";
-  expect(reviewEvidence(record).candidates).toHaveLength(0);
 });
