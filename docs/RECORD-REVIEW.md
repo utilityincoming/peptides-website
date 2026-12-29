@@ -35,6 +35,14 @@ Open the printed file URL in a browser. Expand a domain and follow the numbered 
 
 The HTML is a snapshot in a new system temporary folder. Regenerate it after record edits. Checkboxes are scratch space for the current review. They never update records or grant approval. Keep the file local, delete it after use and do not attach it to issues or CI artifacts.
 
+### Using the review filters
+
+Select a work item to narrow the list. Counts beside filters refer to drafts. The heading counts individual unchecked disclosures, missing registry dates, unverified capture candidates and FDA reviews within the generated file. Use All drafts to restore the list. Filtering leaves temporary checkboxes intact.
+
+Source numbers jump to the matching evidence. Verify the capture timestamp and the cited text before recording any copy. Registry candidates show a timestamp only. An FDA index check describes the linked row on the date shown. Reopen the index and match the recipient, issue date and case number before drawing on a later document.
+
+The local renderer uses [review-evidence.json](review-evidence.json), a transcription of the [archive lookup](ARCHIVE-REVIEW.md) and [FDA review](FDA-FOLLOW-UP.md). When repeating a review, update the dated report and its corresponding snapshot entries together. Keep source IDs, full original URLs and access dates aligned. A changed source or action can hide a historical match until the new evidence is checked. The snapshot never populates record fields.
+
 ## Archive availability
 
 See the [dated archive review](ARCHIVE-REVIEW.md). To repeat the lookup for one domain or every validated record, including drafts, run one command locally.
