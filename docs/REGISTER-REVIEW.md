@@ -41,8 +41,8 @@ For each row, check the dated sources before changing the record. The final colu
 
 ## Follow-up for the second group
 
-- `prestigepeptides.us` — On 2026-12-28 the contact page ([record](../data/sites/prestigepeptides.us.json)) listed a city and state under Location. Leave the address unchecked pending review of a postal address. The registry check did not verify a registration date.
-- `peptsci.com` — On 2026-12-28 the terms ([record](../data/sites/peptsci.com.json)) used a doing-business-as name. Confirm the operator’s legal identity before changing that field.
+- `prestigepeptides.us` — On 2026-12-28 the contact page at `https://www.prestigepeptides.us/pages/contact` listed a city and state under Location. Leave the address unchecked pending review of a postal address. The registry check did not verify a registration date.
+- `peptsci.com` — On 2026-12-28 the terms at `https://www.peptsci.com/termsandconditions` used a doing-business-as name. Confirm the operator’s legal identity before changing that field.
 - `researchnexa.com` — The certificate library linked a certificate ([record](../data/sites/researchnexa.com.json)) on 2026-12-28. The observation covers only the laboratory name on the document. No relationship between the named client and the site is asserted.
 
 Review the [publication handoff](RECORD-REVIEW.md#publication-handoff) before any publication decision.
