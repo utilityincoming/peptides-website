@@ -338,7 +338,9 @@ export default async function SitePage({ params }: Props) {
 
           <Section id="sources" title="Sources">
             <p className="mt-3 text-sm text-muted">
-              Select a number to read the source details. Under “Cited in”, select a field to return to the observation.
+              <span className="print:hidden">
+                Select a number to read the source details. Under “Cited in”, select a field to return to the observation.{" "}
+              </span>
               URLs on the listed site appear as text.
             </p>
             {record.sources.length === 0 ? (
