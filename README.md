@@ -103,6 +103,14 @@ The [dataset guide](https://peptides.website/dataset) is served at `/dataset`. T
 
 The JSON Schema (2020-12) describes the published structure using the existing record fields. Check that `count` equals the length of `records`. Resolve each ID from `fact_sources` or `source_ids` against the same record’s `sources`. Cross-field rules, editorial validation and human source review remain separate. The guide reports the uncompressed UTF-8 byte count including the trailing newline.
 
+## Production register checks
+
+The **Production register checks** workflow runs daily at 12:17 UTC and on manual dispatch from main. To run the same check from a checkout of the deployed revision, use `npm run check:production`.
+
+The check requests only the register’s own public pages, published record routes, dataset, schema, sitemap and robots file. It compares the deployment with the checkout and checks canonical URLs, indexing directives and privacy headers. Internal page links and fragments are checked against the pages already downloaded. It never follows redirects, probes draft routes, visits vendor or archive links, changes records or submits issues. Local publication smoke tests repeat the internal link checks before deployment.
+
+A mismatch may occur while a deployment is pending. Compare the deployed revision with main and rerun the workflow after deployment. A failed request describes the monitor’s observation only. No listed site status changes. If indexing is explicitly authorized later, align the monitor’s expected `SITE_PUBLIC` setting with that deployment.
+
 ## Browser checks
 
 After the production build, CI runs Chrome against the local site. It checks keyboard focus, narrow layouts, the published table without JavaScript and whether scrolling through results triggers record downloads. Automated axe checks sample the public page types at mobile and desktop widths. The test tools install in a temporary runner directory and stay out of the site bundle. Manual keyboard and screen reader review remains useful.
