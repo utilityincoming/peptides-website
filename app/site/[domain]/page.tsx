@@ -1,3 +1,4 @@
+import { RecordMetadata } from "@/components/structured-data";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -187,6 +188,7 @@ export default async function SitePage({ params }: Props) {
 
   return (
     <article className="site-record min-w-0">
+      <RecordMetadata record={record} />
       <header className="border-b border-rule pb-6">
         <Link href="/#records" className="text-sm">Back to record search</Link>
         <h1 className="mt-4 font-mono text-[clamp(1.375rem,4vw,2.75rem)] leading-tight font-semibold tracking-[-0.045em] wrap-anywhere">{record.domain}</h1>

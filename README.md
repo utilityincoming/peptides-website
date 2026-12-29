@@ -87,6 +87,12 @@ The site uses Vercel Web Analytics to count page visits. It uses no third-party 
 
 For maintainers: [editorial privacy checklist](docs/EDITORIAL-PRIVACY.md).
 
+## Indexing checks
+
+Indexing is off by default. The build requires an explicit `SITE_PUBLIC=true` for indexing. Development and non-production Vercel builds remain excluded. Drafts never receive indexing permission. Keep the setting unchanged until the operator explicitly authorizes indexing. The JSON downloads retain their own noindex headers.
+
+Run `npm run smoke:publication` after the production build with the same environment settings. It checks each published HTML page against its canonical URL, Open Graph URL and robots directives, compares the sitemap with the complete public route set, and checks the Dataset and WebPage structured data. The sitemap lists published routes even while crawling is disabled. These checks inspect local output only.
+
 ## Research workflow and dataset
 
 Use `npm run review:visits` for a blank local worksheet and [preview instructions](docs/RECORD-REVIEW.md#human-status-visits) for human-confirmed visits. The tool writes temporary files only.

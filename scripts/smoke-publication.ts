@@ -8,7 +8,7 @@ import { isListedHost } from "../lib/links";
 import type { SiteRecord } from "../lib/schema";
 import { datasetSchema } from "../lib/dataset-schema";
 import { makeDataset } from "../lib/dataset";
-import { REPO_URL, SITE_URL } from "../lib/site";
+import { isSitePublic, REPO_URL, SITE_URL } from "../lib/site";
 
 async function freePort(): Promise<number> {
   const listener = createServer();
@@ -31,10 +31,34 @@ async function checkPng(response: Response, width: number, height: number) {
   assert.equal(bytes.readUInt32BE(20), height);
 }
 
-function checkMetadata(html: string) {
-  for (const property of ["title", "description", "url", "type"]) {
-    assert(html.includes(`property="og:${property}"`), `Missing og:${property}`);
+function checkMetadata(html: string, path: string) {
+  const expected = new URL(path, SITE_URL).href;
+  const tags = html.match(/<(?:link|meta)\b[^>]*>/g) ?? [];
+  function single(selector: string, attribute: string) {
+    const matches = tags.filter((tag) => tag.includes(selector));
+    assert.equal(matches.length, 1, path + " needs exactly one " + selector);
+    const value = matches[0]!.match(new RegExp(attribute + '="([^"]+)"'))?.[1];
+    assert(value, path + " missing " + attribute + " for " + selector);
+    return value;
   }
+  // Next can serialize the site root without its trailing slash. Require absolute URLs.
+  assert.equal(new URL(single('rel="canonical"', "href")).href, expected, path + " canonical");
+  assert.equal(new URL(single('property="og:url"', "content")).href, expected, path + " Open Graph URL");
+  for (const property of ["title", "description", "type", "image"]) {
+    single('property="og:' + property + '"', "content");
+  }
+  single('name="description"', "content");
+  const directives = single('name="robots"', "content").split(/,\s*/).sort();
+  assert.deepEqual(directives, isSitePublic() ? ["follow", "index"] : ["nofollow", "noindex"], path + " robots");
+}
+
+function structuredData(html: string, type: string) {
+  const blocks = [...html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>(.*?)<\/script>/gs)];
+  assert.equal(blocks.length, 1, "Expected one JSON-LD block for " + type);
+  const entity = JSON.parse(blocks[0]![1]!);
+  assert.equal(entity["@context"], "https://schema.org");
+  assert.equal(entity["@type"], type);
+  return entity;
 }
 
 function checkCitations(html: string, record: SiteRecord) {
@@ -104,17 +128,18 @@ async function main() {
     assert.equal(home.headers.get("referrer-policy"), "same-origin");
     assert.equal(home.headers.get("x-dns-prefetch-control"), "off");
     const html = await home.text();
-    checkMetadata(html);
+    checkMetadata(html, "/");
     assert.match(html, /property="og:image" content="https:\/\/peptides\.website\/opengraph-image/);
     await checkPng(await request("/opengraph-image"), 1200, 630);
     await checkPng(await request("/apple-icon"), 180, 180);
     const icon = await request("/icon.svg");
     assert.equal(icon.status, 200);
     assert.match(icon.headers.get("content-type") ?? "", /^image\/svg\+xml/);
-    const json = html.match(/<script[^>]*type="application\/ld\+json"[^>]*>(.*?)<\/script>/s)?.[1];
-    assert(json, "Missing dataset metadata");
-    const structured = JSON.parse(json);
-    assert.equal(structured["@type"], "Dataset");
+    const structured = structuredData(html, "Dataset");
+    assert.equal(structured["@id"], SITE_URL + "/dataset#register");
+    assert.equal(structured.url, SITE_URL + "/dataset");
+    assert.equal(structured.distribution["@type"], "DataDownload");
+    assert.equal(structured.distribution.encodingFormat, "application/json");
     assert.equal(structured.distribution.contentUrl, SITE_URL + "/dataset.json");
     assert.equal(html.includes("<progress"), published.length < 25);
     assert(html.includes('id="records"') && html.includes('id="dataset-heading"'));
@@ -137,7 +162,8 @@ async function main() {
     const guide = await request("/dataset");
     assert.equal(guide.status, 200);
     const guideHtml = await guide.text();
-    checkMetadata(guideHtml);
+    checkMetadata(guideHtml, "/dataset");
+    assert.deepEqual(structuredData(guideHtml, "Dataset"), structured);
     assert(guideHtml.includes('href="/dataset.json"'));
     assert(guideHtml.includes('href="/dataset.schema.json"'));
     assert(guideHtml.replaceAll("<!-- -->", "").includes(Buffer.byteLength(raw).toLocaleString("en-US") + " bytes"));
@@ -148,8 +174,8 @@ async function main() {
     const xml = await sitemap.text();
     assert(xml.includes(`<loc>${SITE_URL}/dataset</loc>`));
     const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]!);
-    assert.deepEqual(urls.filter((u) => u.startsWith(SITE_URL + "/site/")).sort(),
-      published.map((r) => `${SITE_URL}/site/${r.domain}`).sort(), "Sitemap record URLs differ from published set");
+    const expected = ["/", "/dataset", "/methodology", "/corrections", ...published.map((r) => "/site/" + r.domain)];
+    assert.deepEqual(urls.sort(), expected.map((path) => SITE_URL + path).sort(), "Unexpected sitemap URLs");
 
     for (const record of records) {
       const res = await request(`/site/${record.domain}`);
@@ -172,7 +198,11 @@ async function main() {
         assert(body.includes('href="/#records"'));
         assert(body.includes('href="/methodology#reading"'));
         assert(body.includes('href="/corrections"'));
-        checkMetadata(body);
+        checkMetadata(body, "/site/" + record.domain);
+        const page = structuredData(body, "WebPage");
+        assert.equal(page.url, SITE_URL + "/site/" + record.domain);
+        assert.equal(page["@id"], page.url + "#record");
+        assert.equal(page.relatedLink, structured.url);
         checkCitations(body, record);
       }
       if (!record.draft) assert(body.includes(record.domain), "Published record page is missing its domain");
@@ -182,7 +212,7 @@ async function main() {
       assert.equal(res.status, 200, `${route} must exist`);
       const body = await res.text();
       if (route !== "/robots.txt") {
-        checkMetadata(body);
+        checkMetadata(body, route);
         const sections = route === "/methodology"
           ? ["reading", "sources", "rules", "domain-dates", "scope", "corrections", "disclosure", "privacy"]
           : ["prepare", "correction", "proposal", "review"];
@@ -199,7 +229,12 @@ async function main() {
           }
         }
       }
-      if (route === "/robots.txt" && process.env.SITE_PUBLIC !== "true") assert(/Disallow:\s*\//i.test(body), "Default robots policy must disallow crawling");
+      if (route === "/robots.txt") {
+        const lines = body.trim().split(/\r?\n/).filter(Boolean).map((line) => line.replace(/^user-agent:/i, "User-Agent:"));
+        assert.deepEqual(lines, isSitePublic()
+          ? ["User-Agent: *", "Allow: /", "Sitemap: " + SITE_URL + "/sitemap.xml"]
+          : ["User-Agent: *", "Disallow: /"]);
+      }
     }
     console.log(`Publication smoke passed: ${published.length} published, ${drafts.length} draft routes excluded; homepage, sitemap, dataset and privacy headers checked.`);
   } finally {
