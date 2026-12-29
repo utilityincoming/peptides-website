@@ -20,19 +20,25 @@
   "affiliation": null,
   "disclosures": {
     "legal_entity": {
-      "result": "not_checked",
-      "checked_on": null,
-      "source_ids": []
+      "result": "not_found",
+      "checked_on": "2026-12-28",
+      "source_ids": [
+        "privacy"
+      ]
     },
     "address": {
-      "result": "not_checked",
-      "checked_on": null,
-      "source_ids": []
+      "result": "not_found",
+      "checked_on": "2026-12-28",
+      "source_ids": [
+        "privacy"
+      ]
     },
     "testing_lab": {
-      "result": "not_checked",
-      "checked_on": null,
-      "source_ids": []
+      "result": "found",
+      "checked_on": "2026-12-28",
+      "source_ids": [
+        "lab-disclosure"
+      ]
     },
     "refund_policy": {
       "result": "not_checked",
@@ -77,6 +83,22 @@
       "accessed_on": "2026-12-27",
       "archive_url": null,
       "archive_note": "Registry RDAP response consulted via the IANA bootstrap endpoint; only the matching domain and registration event date were retained. No separate archive copy was captured."
+    },
+    {
+      "id": "privacy",
+      "kind": "other",
+      "url": "https://pinkponypeptides.com/privacy-policy/",
+      "accessed_on": "2026-12-28",
+      "archive_url": null,
+      "archive_note": "The observation covers only the retrieved page text. No separate archive copy was captured during this review."
+    },
+    {
+      "id": "lab-disclosure",
+      "kind": "other",
+      "url": "https://pinkponypeptides.com/wp-content/uploads/2025/12/VIP-COA.pdf",
+      "accessed_on": "2026-12-28",
+      "archive_url": null,
+      "archive_note": "The site-hosted PDF was checked only for a laboratory name. No separate archive copy was captured during this review."
     }
   ]
 }

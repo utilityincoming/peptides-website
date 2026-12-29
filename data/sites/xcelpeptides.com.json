@@ -34,14 +34,18 @@
       ]
     },
     "testing_lab": {
-      "result": "not_checked",
-      "checked_on": null,
-      "source_ids": []
+      "result": "not_found",
+      "checked_on": "2026-12-28",
+      "source_ids": [
+        "about"
+      ]
     },
     "refund_policy": {
-      "result": "not_checked",
-      "checked_on": null,
-      "source_ids": []
+      "result": "found",
+      "checked_on": "2026-12-28",
+      "source_ids": [
+        "refund-policy"
+      ]
     }
   },
   "public_actions": [
@@ -89,6 +93,22 @@
       "accessed_on": "2026-12-27",
       "archive_url": null,
       "archive_note": "Registry RDAP response consulted via the IANA bootstrap endpoint; only the matching domain and registration event date were retained. No separate archive copy was captured."
+    },
+    {
+      "id": "refund-policy",
+      "kind": "other",
+      "url": "https://www.xcelpeptides.com/refund-returns/",
+      "accessed_on": "2026-12-28",
+      "archive_url": null,
+      "archive_note": "The public page was checked for the cited disclosure. No separate archive copy was captured during this review."
+    },
+    {
+      "id": "about",
+      "kind": "other",
+      "url": "https://www.xcelpeptides.com/about/",
+      "accessed_on": "2026-12-28",
+      "archive_url": null,
+      "archive_note": "The observation covers only the retrieved page text. No separate archive copy was captured during this review."
     }
   ]
 }
