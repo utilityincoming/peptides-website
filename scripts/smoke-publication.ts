@@ -19,6 +19,15 @@ async function freePort(): Promise<number> {
   return address.port;
 }
 
+async function checkPng(response: Response, width: number, height: number) {
+  assert.equal(response.status, 200, response.url);
+  assert.match(response.headers.get("content-type") ?? "", /^image\/png/);
+  const bytes = Buffer.from(await response.arrayBuffer());
+  assert.equal(bytes.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
+  assert.equal(bytes.readUInt32BE(16), width);
+  assert.equal(bytes.readUInt32BE(20), height);
+}
+
 function checkMetadata(html: string) {
   for (const property of ["title", "description", "url", "type"]) {
     assert(html.includes(`property="og:${property}"`), `Missing og:${property}`);
@@ -72,6 +81,12 @@ async function main() {
     assert.equal(home.headers.get("x-dns-prefetch-control"), "off");
     const html = await home.text();
     checkMetadata(html);
+    assert.match(html, /property="og:image" content="https:\/\/peptides\.website\/opengraph-image/);
+    await checkPng(await request("/opengraph-image"), 1200, 630);
+    await checkPng(await request("/apple-icon"), 180, 180);
+    const icon = await request("/icon.svg");
+    assert.equal(icon.status, 200);
+    assert.match(icon.headers.get("content-type") ?? "", /^image\/svg\+xml/);
     const json = html.match(/<script[^>]*type="application\/ld\+json"[^>]*>(.*?)<\/script>/s)?.[1];
     assert(json, "Missing dataset metadata");
     const structured = JSON.parse(json);
@@ -97,7 +112,16 @@ async function main() {
       const res = await request(`/site/${record.domain}`);
       assert.equal(res.status, record.draft ? 404 : 200, `Unexpected route status for ${record.domain}`);
       const body = await res.text();
-      if (!record.draft) {
+      const share = await request("/share/" + record.domain);
+      if (record.draft) {
+        assert.equal(share.status, 404, "Draft sharing image is accessible");
+        await share.body?.cancel();
+      } else {
+        await checkPng(share, 1200, 630);
+        const card = SITE_URL + "/share/" + record.domain;
+        assert(body.includes(`property="og:image" content="${card}"`), "Missing record Open Graph image");
+        assert(body.includes(`name="twitter:image" content="${card}"`), "Missing record Twitter image");
+        assert(body.includes(SITE_URL + "/site/" + record.domain), "Missing record URL");
         checkMetadata(body);
         checkCitations(body, record.sources.length);
       }

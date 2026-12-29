@@ -8,7 +8,7 @@ import { DISCLOSURE_LABELS } from "@/lib/labels";
 import { isListedHost } from "@/lib/links";
 import { getRecord, getRecords } from "@/lib/records";
 import { DISCLOSURE_FIELDS, type Disclosure, type SiteRecord, type Source } from "@/lib/schema";
-import { pageMetadata } from "@/lib/site";
+import { pageMetadata, SITE_URL } from "@/lib/site";
 
 /** Only the listed records exist; every other domain is a 404. */
 export const dynamicParams = false;
@@ -23,12 +23,23 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { domain } = await params;
   const record = getRecord(domain);
   if (!record) notFound();
-  return pageMetadata({
+  const metadata = pageMetadata({
     title: `${domain}: status, domain history and disclosures`,
     description: `Dated, sourced record of ${domain}: site status, domain registration date, stated founding date, disclosures and published regulatory actions.`,
     path: `/site/${domain}`,
     draft: record.draft,
   });
+  if (record.draft) return metadata;
+  const image = {
+    url: SITE_URL + "/share/" + domain,
+    width: 1200, height: 630, type: "image/png",
+    alt: "Website record for " + domain + " · Last checked " + record.last_checked,
+  };
+  return {
+    ...metadata,
+    openGraph: { ...metadata.openGraph, images: [image] },
+    twitter: { card: "summary_large_image", images: [image] },
+  };
 }
 
 function describeDisclosure({ result, checked_on }: Disclosure): string {
@@ -115,7 +126,7 @@ function SourceEntry({ source, number, record, locations }: {
             isListedHost(source.archive_url, record) ? (
               <p>Archived copy: {source.archive_url}</p>
             ) : (
-              <p><a href={source.archive_url} rel="nofollow noopener noreferrer" className="font-semibold">
+              <p><a href={source.archive_url} rel="nofollow noopener noreferrer" className="archive-link font-semibold">
                 Archived copy of source [{number}]
               </a></p>
             )
@@ -151,14 +162,15 @@ export default async function SitePage({ params }: Props) {
   };
 
   return (
-    <article className="min-w-0">
+    <article className="site-record min-w-0">
       <header className="border-b border-rule pb-6">
         <Link href="/" className="text-sm">All records</Link>
         <h1 className="mt-4 font-mono text-[clamp(1.375rem,4vw,2.75rem)] leading-tight font-semibold tracking-[-0.045em] wrap-anywhere">{record.domain}</h1>
         <p className="mt-3 max-w-2xl text-muted sm:text-lg">
           A dated record of site status, domain history and disclosures. A listing is not an endorsement.
         </p>
-        <p className="mt-3 text-sm">
+        {!record.draft && <p className="print-address">{SITE_URL}/site/{record.domain}</p>}
+        <p className="record-actions mt-3 text-sm">
           <a href="#sources">{record.sources.length} {record.sources.length === 1 ? "source" : "sources"} recorded</a>
           {" · "}<Link href="/corrections">Request a correction</Link>
         </p>
@@ -176,7 +188,7 @@ export default async function SitePage({ params }: Props) {
         </aside>
       )}
 
-      <div className="grid min-w-0 gap-x-12 lg:grid-cols-[minmax(0,1fr)_13rem]">
+      <div className="record-body grid min-w-0 gap-x-12 lg:grid-cols-[minmax(0,1fr)_13rem]">
         <nav aria-label="Record sections" className="record-nav mt-6 border-b border-rule pb-4 lg:order-2 lg:mt-8 lg:border-b-0 lg:border-l lg:pl-5">
           <h2 className="mb-2 text-sm font-semibold">On this record</h2>
           <ul className="flex flex-wrap gap-x-5 gap-y-0 text-sm lg:block">

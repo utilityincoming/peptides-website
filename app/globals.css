@@ -204,3 +204,75 @@
 @media (min-width: 64rem) and (min-height: 32rem) {
   .record-nav { position: sticky; top: 2rem; align-self: start }
 }
+
+/* The masthead uses the same two strokes as the icon and sharing cards. */
+.masthead { border-top: 3px solid var(--link) }
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: .75rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+.wordmark-name {
+  display: block;
+  font-size: clamp(1.375rem, 3vw, 1.75rem);
+  line-height: 1;
+  letter-spacing: -.055em;
+  font-weight: 750;
+}
+.wordmark-label {
+  display: block;
+  margin-top: .375rem;
+  color: var(--muted);
+  font-size: .625rem;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: .16em;
+}
+.print-address { display: none }
+
+@media print {
+  @page { margin: 15mm }
+  :root {
+    color-scheme: light;
+    --page: white;
+    --sheet: white;
+    --ink: #111;
+    --muted: #333;
+    --rule: #ccc;
+    --rule-strong: #777;
+    --link: #111;
+  }
+  body { display: block !important; font: 10pt/1.4 system-ui, sans-serif }
+  .masthead { border-top: 0 }
+  .masthead > div, body > footer > div { padding: 0 0 8pt; display: block }
+  .masthead nav, .record-nav, .record-actions, .source-return,
+  .site-record > header > a { display: none }
+  .wordmark-name { font-size: 16pt }
+  .wordmark-label { font-size: 7pt }
+  .wordmark svg { width: 28pt; height: 28pt }
+  .wordmark svg rect { fill: white }
+  .wordmark svg path { fill: #111 }
+  #main { padding: 10pt 0; max-width: none }
+  .site-record > header { padding-bottom: 8pt }
+  .site-record h1 { margin: 0; font-size: 20pt }
+  .site-record header p, .site-record section > p { margin-top: 4pt }
+  .print-address { display: block; font: 9pt monospace; overflow-wrap: anywhere }
+  .record-body { display: block }
+  .site-record section { margin-top: 12pt }
+  .site-record h2 { font-size: 15pt; padding-bottom: 4pt; break-after: avoid }
+  .site-record p, .site-record dd, .site-record dt, .site-record li { font-size: 10pt; line-height: 1.4 }
+  .site-record dl > div, .site-record li { padding-block: 5pt; break-inside: avoid }
+  .site-record section > p:first-of-type:has(+ dl),
+  .site-record section > p:first-of-type:has(+ ol) { break-after: avoid }
+  .site-record section > dl:not(.grid) > div { grid-template-columns: 31% minmax(0, 1fr) }
+  .site-record .citation { min-width: auto; display: inline; padding: 0; font-size: 9pt }
+  .site-record :target { background: transparent; box-shadow: none }
+  .site-record a, body > footer a { text-decoration: none }
+  .site-record .archive-link::after { content: " (" attr(href) ")"; font-weight: 400; overflow-wrap: anywhere }
+  .site-record .source-entry { padding-inline: 0; grid-template-columns: 25pt minmax(0, 1fr) }
+  .source-entry > div > div { margin-top: 4pt; padding-block: 3pt }
+  body > footer { padding-top: 6pt; break-inside: avoid }
+  body > footer p { font-size: 8pt; line-height: 1.4 }
+}
