@@ -23,21 +23,15 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         >
           Skip to content
         </a>
-        <header className="border-t-[3px] border-t-link border-b border-b-rule bg-sheet">
-          <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-8 gap-y-1 px-4 pt-3 pb-1 sm:px-6 sm:py-4">
-            <div className="flex min-w-0 items-center gap-4">
-              <Link
-                href="/"
-                className="flex shrink-0 items-center gap-2 text-ink no-underline hover:text-ink"
-              >
-                <BrandMark className="h-8 w-8 text-link" />
-                <span className="text-xl font-bold tracking-[-0.045em] sm:text-2xl">{SITE_NAME}</span>
-              </Link>
-              <span aria-hidden="true" className="hidden h-7 w-px bg-rule-strong sm:block" />
-              <span className="hidden text-[0.65rem] font-semibold tracking-[0.16em] text-muted sm:block">
-                PEPTIDE DOMAIN REGISTER
+        <header className="masthead border-b border-rule bg-sheet">
+          <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 pt-4 pb-1 sm:px-6 sm:py-5">
+            <Link href="/" className="wordmark" aria-label={SITE_NAME}>
+              <BrandMark />
+              <span>
+                <span className="wordmark-name">peptides<span className="text-link">.</span>website</span>
+                <span className="wordmark-label">PEPTIDE DOMAIN REGISTER</span>
               </span>
-            </div>
+            </Link>
             <SiteNav />
           </div>
         </header>
