@@ -5,22 +5,27 @@
   "last_checked": null,
   "last_seen_online": null,
   "redirects_to": null,
-  "registered_on": null,
+  "registered_on": "2026-07-30",
   "claimed_since": null,
   "fact_sources": {
     "status": [],
     "last_checked": [],
     "last_seen_online": [],
     "redirects_to": [],
-    "registered_on": [],
+    "registered_on": [
+      "rdap"
+    ],
     "claimed_since": []
   },
   "affiliation": null,
   "disclosures": {
     "legal_entity": {
-      "result": "not_checked",
-      "checked_on": null,
-      "source_ids": []
+      "result": "not_found",
+      "checked_on": "2026-12-28",
+      "source_ids": [
+        "terms",
+        "privacy"
+      ]
     },
     "address": {
       "result": "found",
@@ -71,6 +76,30 @@
       "accessed_on": "2026-12-28",
       "archive_url": null,
       "archive_note": "Public page text reviewed for the cited disclosures. No separate archived copy was captured."
+    },
+    {
+      "id": "rdap",
+      "kind": "other",
+      "url": "https://rdap.verisign.com/com/v1/domain/theproofpeptides.com",
+      "accessed_on": "2026-12-29",
+      "archive_url": null,
+      "archive_note": "Only the matching domain and registry registration event were retained. No registry response was archived."
+    },
+    {
+      "id": "terms",
+      "kind": "other",
+      "url": "https://theproofpeptides.com/terms",
+      "accessed_on": "2026-12-28",
+      "archive_url": null,
+      "archive_note": "Observation limited to the retrieved text of this page. No separate capture was made."
+    },
+    {
+      "id": "privacy",
+      "kind": "other",
+      "url": "https://theproofpeptides.com/privacy",
+      "accessed_on": "2026-12-28",
+      "archive_url": null,
+      "archive_note": "Observation limited to the retrieved text of this page. No separate capture was made."
     }
   ]
 }
