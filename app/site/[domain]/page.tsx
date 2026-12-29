@@ -103,12 +103,33 @@ function citationLocations(record: SiteRecord) {
   ];
 }
 
+function SourceIndex({ sources }: { sources: Source[] }) {
+  return (
+    <nav aria-label="Source index" className="source-index mt-4 border-y border-rule-strong text-sm">
+      {sources.map((source, i) => (
+        <div key={source.id} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 border-b border-rule py-1 last:border-0 sm:grid-cols-[auto_minmax(0,1fr)_auto_auto]">
+          <a href={`#source-${i + 1}`} className="row-span-2 py-3 font-mono font-semibold sm:row-span-1"
+            aria-label={`Source ${i + 1}, ${new URL(source.url).hostname}`}>[{i + 1}]</a>
+          <span className="wrap-anywhere font-medium">{new URL(source.url).hostname}</span>
+          <span className="text-muted">Accessed <time dateTime={source.accessed_on}>{source.accessed_on}</time></span>
+          {(source.archive_url || source.archive_note) && (
+            <a href={`#archive-${i + 1}`} className="col-start-2 justify-self-start py-2 sm:col-start-auto">
+              {source.archive_url ? "Archived copy" : "Archive note"}
+              <span className="sr-only"> for source {i + 1}</span>
+            </a>
+          )}
+        </div>
+      ))}
+    </nav>
+  );
+}
+
 function SourceEntry({ source, number, record, locations }: {
   source: Source; number: number; record: SiteRecord; locations: ReturnType<typeof citationLocations>;
 }) {
   const uses = locations.filter(({ ids }) => ids.includes(source.id));
   return (
-    <li id={`source-${number}`} tabIndex={-1}
+    <li id={`source-${number}`} tabIndex={-1} aria-label={`Source ${number}, ${new URL(source.url).hostname}`}
         className="source-entry grid scroll-mt-5 grid-cols-[2rem_minmax(0,1fr)] border-b border-rule px-3 py-5 sm:grid-cols-[3rem_minmax(0,1fr)]">
       <span className="font-mono text-sm font-semibold leading-6 text-link">[{number}]</span>
       <div className="min-w-0 wrap-anywhere">
@@ -121,25 +142,28 @@ function SourceEntry({ source, number, record, locations }: {
         <p className="text-sm text-muted">
           Accessed <time dateTime={source.accessed_on} className="font-mono">{source.accessed_on}</time>
         </p>
-        <div className="mt-3 border-l-2 border-rule-strong bg-sheet px-3 py-3 text-sm leading-relaxed">
-          {source.archive_url && (
-            isListedHost(source.archive_url, record) ? (
-              <p>Archived copy: {source.archive_url}</p>
-            ) : (
-              <p><a href={source.archive_url} rel="nofollow noopener noreferrer" className="archive-link font-semibold">
-                Archived copy of source [{number}]
-              </a></p>
-            )
-          )}
-          {source.archive_note && (
-            <p><span className="font-medium">Archive note</span> · {source.archive_note}</p>
-          )}
-        </div>
+        {(source.archive_url || source.archive_note) && (
+          <div id={`archive-${number}`} tabIndex={-1} role="group" aria-label={`Archive for source ${number}`}
+            className="source-archive mt-3 border-l-2 border-rule-strong bg-sheet px-3 py-3 text-sm leading-relaxed">
+            {source.archive_url && (
+              isListedHost(source.archive_url, record) ? (
+                <p>Archived copy: {source.archive_url}</p>
+              ) : (
+                <p><a href={source.archive_url} rel="nofollow noopener noreferrer" className="archive-link font-semibold">
+                  Archived copy of source [{number}] · {new URL(source.archive_url).hostname}
+                </a></p>
+              )
+            )}
+            {source.archive_note && (
+              <p><span className="font-medium">Archive note</span> · {source.archive_note}</p>
+            )}
+          </div>
+        )}
         {uses.length > 0 && (
           <div className="source-return text-sm">
             <span className="font-semibold text-muted">Cited in</span>
             {uses.map(({ field, label }) => (
-              <a key={field} href={`#cite-${field}-${number}`}>{label}</a>
+              <a key={field} href={`#cite-${field}-${number}`} aria-label={`${label}, return to citation ${number}`}>{label}</a>
             ))}
           </div>
         )}
@@ -158,7 +182,7 @@ export default async function SitePage({ params }: Props) {
   const refs = (field: string) => {
     const citation = locations.find((entry) => entry.field === field);
     if (!citation) throw new Error("Unknown citation field: " + field);
-    return <SourceRefs field={field} ids={citation.ids} order={order} />;
+    return <SourceRefs field={field} label={citation.label} ids={citation.ids} order={order} />;
   };
 
   return (
@@ -314,16 +338,20 @@ export default async function SitePage({ params }: Props) {
 
           <Section id="sources" title="Sources">
             <p className="mt-3 text-sm text-muted">
-              Numbered references link to this list. URLs on the listed site are shown as text, not purchasing links.
+              Select a number to read the source details. Under “Cited in”, select a field to return to the observation.
+              URLs on the listed site appear as text.
             </p>
             {record.sources.length === 0 ? (
               <None>No sources recorded.</None>
             ) : (
-              <ol>
-                {record.sources.map((source, i) => (
-                  <SourceEntry key={source.id} source={source} number={i + 1} record={record} locations={locations} />
-                ))}
-              </ol>
+              <>
+                <SourceIndex sources={record.sources} />
+                <ol>
+                  {record.sources.map((source, i) => (
+                    <SourceEntry key={source.id} source={source} number={i + 1} record={record} locations={locations} />
+                  ))}
+                </ol>
+              </>
             )}
           </Section>
         </div>

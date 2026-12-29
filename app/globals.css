@@ -200,6 +200,13 @@
 .citation:target, .citation:hover { background: color-mix(in srgb, var(--link) 12%, var(--sheet)) }
 .citation:target, .source-entry:target { box-shadow: inset 3px 0 var(--link) }
 .source-entry:target { background: color-mix(in srgb, var(--link) 7%, var(--sheet)) }
+.source-archive { scroll-margin-block: 25vh }
+.source-archive:target { border-color: var(--link); background: color-mix(in srgb, var(--link) 7%, var(--sheet)) }
+.source-index a, .archive-link { display: inline-flex; align-items: center; min-height: 2.75rem; max-width: 100% }
+.source-index a:first-child { min-width: 2.75rem; justify-content: center }
+@media (pointer: coarse) {
+  .source-return a, .citation { min-height: 2.75rem; min-width: 2.75rem; align-content: center; align-items: center }
+}
 .source-return { display: flex; flex-wrap: wrap; gap: 0 1rem; align-items: baseline; margin-top: .6rem }
 @media (min-width: 64rem) and (min-height: 32rem) {
   .record-nav { position: sticky; top: 2rem; align-self: start }
@@ -247,7 +254,7 @@
   body { display: block !important; font: 10pt/1.4 system-ui, sans-serif }
   .masthead { border-top: 0 }
   .masthead > div, body > footer > div { padding: 0 0 8pt; display: block }
-  .masthead nav, .record-nav, .record-actions, .source-return,
+  .source-index, .masthead nav, .record-nav, .record-actions, .source-return,
   .site-record > header > a { display: none }
   .wordmark-name { font-size: 16pt }
   .wordmark-label { font-size: 7pt }
@@ -267,7 +274,8 @@
   .site-record section > p:first-of-type:has(+ dl),
   .site-record section > p:first-of-type:has(+ ol) { break-after: avoid }
   .site-record section > dl:not(.grid) > div { grid-template-columns: 31% minmax(0, 1fr) }
-  .site-record .citation { min-width: auto; display: inline; padding: 0; font-size: 9pt }
+  .site-record .archive-link { display: inline; min-height: auto }
+  .site-record .citation { min-height: auto; min-width: auto; display: inline; padding: 0; font-size: 9pt }
   .site-record :target { background: transparent; box-shadow: none }
   .site-record a, body > footer a { text-decoration: none }
   .site-record .archive-link::after { content: " (" attr(href) ")"; font-weight: 400; overflow-wrap: anywhere }
