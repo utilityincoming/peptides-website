@@ -1,0 +1,31 @@
+import snapshot from "../docs/review-evidence.json" with { type: "json" };
+import { publicationPreflight } from "./publication";
+import type { SiteRecord } from "./schema";
+
+/** Reports are dated observations. Do not carry them across a changed citation. */
+export function reviewEvidence(record: SiteRecord) {
+  const review = publicationPreflight(record);
+  const candidates = record.sources.flatMap((source, index) => {
+    if (source.archive_url) return [];
+    const hit = snapshot.archives.find((row) =>
+      row.domain === record.domain && row.id === source.id && row.url === source.url &&
+      row.accessed === source.accessed_on && /^\d{14}$/.test(row.timestamp));
+    if (!hit) return [];
+    const stamp = hit.timestamp.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)$/, "$1-$2-$3 $4:$5:$6 UTC");
+    const replay = source.id === "rdap" ? null :
+      "https://web.archive.org/web/" + hit.timestamp + "/" + source.url.split("#")[0];
+    return [{ index, stamp, replay, checked: hit.checked }];
+  });
+
+  const letters = record.public_actions.flatMap((action) => {
+    if (action.issuer !== "U.S. Food and Drug Administration" || action.type !== "Warning letter") return [];
+    const entry = snapshot.fda.letters.find((row) =>
+      row.domain === record.domain && row.issued === action.date &&
+      action.title === row.recipient + " — MARCS-CMS " + row.caseId &&
+      row.index.startsWith("https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/compliance-actions-and-activities/warning-letters?") &&
+      record.sources.some((source) => source.kind === "regulator" &&
+        action.source_ids.includes(source.id) && source.url === row.url));
+    return entry ? [{ ...entry, checked: snapshot.fda.checked, sourceIds: action.source_ids }] : [];
+  });
+  return { record, review, candidates, letters };
+}
