@@ -25,9 +25,11 @@
       ]
     },
     "address": {
-      "result": "not_checked",
-      "checked_on": null,
-      "source_ids": []
+      "result": "found",
+      "checked_on": "2026-12-28",
+      "source_ids": [
+        "contact"
+      ]
     },
     "testing_lab": {
       "result": "found",
@@ -97,6 +99,14 @@
       "accessed_on": "2026-12-27",
       "archive_url": null,
       "archive_note": "Search-indexed page text consulted; the live origin and an independent archive were not verified. Disclosure observation is provisional."
+    },
+    {
+      "id": "contact",
+      "kind": "other",
+      "url": "https://primepeptides.co/contact/",
+      "accessed_on": "2026-12-28",
+      "archive_url": null,
+      "archive_note": "The public page was checked for the cited disclosure. No separate archive copy was captured during this review."
     }
   ]
 }
