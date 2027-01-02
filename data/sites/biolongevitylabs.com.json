@@ -1,0 +1,111 @@
+{
+  "domain": "biolongevitylabs.com",
+  "draft": false,
+  "status": "live",
+  "last_checked": "2027-01-02",
+  "last_seen_online": "2027-01-02",
+  "redirects_to": null,
+  "registered_on": "2024-06-13",
+  "claimed_since": null,
+  "fact_sources": {
+    "status": [
+      "home"
+    ],
+    "last_checked": [
+      "home"
+    ],
+    "last_seen_online": [
+      "home"
+    ],
+    "redirects_to": [],
+    "registered_on": [
+      "rdap"
+    ],
+    "claimed_since": []
+  },
+  "affiliation": null,
+  "disclosures": {
+    "legal_entity": {
+      "result": "found",
+      "checked_on": "2027-01-02",
+      "source_ids": [
+        "home"
+      ]
+    },
+    "address": {
+      "result": "found",
+      "checked_on": "2027-01-02",
+      "source_ids": [
+        "contact"
+      ]
+    },
+    "testing_lab": {
+      "result": "found",
+      "checked_on": "2027-01-02",
+      "source_ids": [
+        "testing",
+        "quality-disclosure"
+      ]
+    },
+    "refund_policy": {
+      "result": "found",
+      "checked_on": "2027-01-02",
+      "source_ids": [
+        "returns"
+      ]
+    }
+  },
+  "public_actions": [],
+  "similar_names": [],
+  "history": [],
+  "sources": [
+    {
+      "id": "home",
+      "kind": "other",
+      "url": "https://biolongevitylabs.com/",
+      "accessed_on": "2027-01-02",
+      "archive_url": null,
+      "archive_note": "Checked by a person. Used for the site's status and the company name in the footer, which is the site's own statement. No archived copy is linked yet."
+    },
+    {
+      "id": "contact",
+      "kind": "other",
+      "url": "https://biolongevitylabs.com/contact",
+      "accessed_on": "2027-01-02",
+      "archive_url": null,
+      "archive_note": "Checked by a person. Used only to record that an address is stated. No archived copy is linked yet."
+    },
+    {
+      "id": "testing",
+      "kind": "other",
+      "url": "https://biolongevitylabs.com/how-we-test",
+      "accessed_on": "2027-01-02",
+      "archive_url": null,
+      "archive_note": "Checked by a person. Used only to record that laboratories are named, not for any product result. No archived copy is linked yet."
+    },
+    {
+      "id": "returns",
+      "kind": "other",
+      "url": "https://biolongevitylabs.com/returns",
+      "accessed_on": "2027-01-02",
+      "archive_url": null,
+      "archive_note": "Checked by a person. Used only to record that a returns policy is stated. No archived copy is linked yet."
+    },
+    {
+      "id": "rdap",
+      "kind": "other",
+      "url": "https://rdap.verisign.com/com/v1/domain/biolongevitylabs.com",
+      "accessed_on": "2027-01-02",
+      "archive_url": null,
+      "archive_note": "Registry lookup response. No archived copy was made."
+    },
+    {
+      "id": "quality-disclosure",
+      "kind": "other",
+      "url": "https://biolongevitylabs.com/quality",
+      "accessed_on": "2027-01-02",
+      "archive_url": null,
+      "archive_note": "Checked by a person. Used only to record that laboratories are named, not for any product result. No archived copy is linked yet."
+    }
+  ]
+}
